@@ -20,11 +20,13 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 }
 Write-Host ("=== Building TabThumb Switcher v" + $Version + " ===") -ForegroundColor Cyan
 
-# Validate locale JSON files
+# Validate locale JSON files & Store length limits (name <= 45, description <= 132)
 Get-ChildItem -Path (Join-Path $ExtDir '_locales') -Recurse -Filter 'messages.json' | ForEach-Object {
-    $null = Get-Content -Path $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+    $loc = Get-Content -Path $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($loc.extName.message.Length -gt 45) { throw ("extName > 45 chars in " + $_.FullName) }
+    if ($loc.extDescription.message.Length -gt 132) { throw ("extDescription > 132 chars in " + $_.FullName) }
 }
-Write-Host '[OK] manifest.json & _locales JSON valid'
+Write-Host '[OK] manifest.json & _locales JSON valid (within Store length limits)'
 
 # Validate JS syntax if Node.js is installed
 if (Get-Command node -ErrorAction SilentlyContinue) {

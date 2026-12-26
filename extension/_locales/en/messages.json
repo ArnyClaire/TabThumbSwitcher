@@ -6,7 +6,7 @@
     "message": "TabThumb"
   },
   "extDescription": {
-    "message": "Switch tabs in most-recently-used (MRU) order with Ctrl+Tab and Windows 11-style thumbnail previews (requires companion Windows app)."
+    "message": "Switch tabs in MRU order with Ctrl+Tab and Windows 11-style thumbnail previews (requires Windows companion)."
   },
   "statusChecking": {
     "message": "Checking connection..."

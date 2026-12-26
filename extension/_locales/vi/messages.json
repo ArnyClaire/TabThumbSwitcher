@@ -6,7 +6,7 @@
     "message": "TabThumb"
   },
   "extDescription": {
-    "message": "Chuyển đổi tab theo thứ tự dùng gần nhất (MRU) bằng Ctrl+Tab kèm khung xem trước thumbnail kiểu Windows 11 (cần cài kèm App Windows)."
+    "message": "Chuyển tab gần nhất (MRU) bằng Ctrl+Tab kèm lưới thumbnail kiểu Windows 11 (cần cài kèm App Windows)."
   },
   "statusChecking": {
     "message": "Đang kiểm tra kết nối..."
