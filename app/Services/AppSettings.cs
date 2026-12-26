@@ -20,6 +20,7 @@ public sealed class AppSettings
     public int MaxColumns { get; set; } = 5;
     public string CardSize { get; set; } = "medium"; // small | medium | large
     public bool ClickOutsideToCancel { get; set; } = true;
+    public string Language { get; set; } = "auto"; // auto | en | vi
 
     public (double width, double height) GetCardDimensions() => CardSize switch
     {

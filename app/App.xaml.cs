@@ -67,6 +67,7 @@ public partial class App : System.Windows.Application
         StartShowSignalListener();
 
         _settings = AppSettings.Load();
+        Loc.SetLanguage(_settings.Language);
 
         _hub = new BrowserHubServer();
         _hub.ClientsChanged += () => Dispatcher.BeginInvoke(UpdateAllStatus);
@@ -74,6 +75,7 @@ public partial class App : System.Windows.Application
         _hub.Start();
 
         _overlay = new OverlayWindow();
+        _overlay.ApplyLocalization();
         ApplyOverlayAppearance();
         _overlay.CardClicked += _ =>
         {
@@ -186,9 +188,11 @@ public partial class App : System.Windows.Application
         _mainWindow = new MainWindow(_settings);
         _mainWindow.SettingsChanged += () =>
         {
+            Loc.SetLanguage(_settings.Language);
             if (_hook is not null) _hook.IsEnabled = _settings.Enabled;
             ApplyOverlayAppearance();
-            SyncTrayMenuState();
+            _overlay?.ApplyLocalization();
+            UpdateAllStatus();
         };
         _mainWindow.PreviewRequested += ShowPreviewOverlay;
         _mainWindow.SyncRequested += () => _ = _hub?.RequestSyncAllAsync();
@@ -463,14 +467,14 @@ public partial class App : System.Windows.Application
         _lastConnected = (edge + chrome) > 0;
         if (!_lastConnected)
         {
-            _lastStatusText = "Chưa kết nối trình duyệt nào";
+            _lastStatusText = Loc.Get("StatusDisconnectedTray");
         }
         else
         {
             var parts = new List<string>();
             if (edge > 0) parts.Add($"{edge} Edge");
             if (chrome > 0) parts.Add($"{chrome} Chrome");
-            _lastStatusText = "Đã kết nối: " + string.Join(", ", parts);
+            _lastStatusText = Loc.Format("StatusConnectedPrefix", string.Join(", ", parts));
         }
 
         if (_trayIcon is not null)

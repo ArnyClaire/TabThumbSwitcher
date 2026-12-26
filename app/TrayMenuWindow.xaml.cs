@@ -59,6 +59,12 @@ public partial class TrayMenuWindow : Window
 
     public void UpdateState(string statusText, bool connected, bool enabled, bool autoStart)
     {
+        MenuOpenSettingsText.Text = Loc.Get("TrayOpenSettings");
+        MenuEnableText.Text = Loc.Get("TrayEnable");
+        MenuAutoStartText.Text = Loc.Get("TrayAutoStart");
+        MenuSyncText.Text = Loc.Get("TraySync");
+        MenuExitText.Text = Loc.Get("TrayExit");
+
         StatusSubtitle.Text = statusText;
         StatusDot.Fill = new SolidColorBrush(connected
             ? System.Windows.Media.Color.FromRgb(34, 197, 94)

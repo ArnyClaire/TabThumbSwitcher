@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Reflection;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -14,6 +13,11 @@ public partial class MainWindow : Window
     private readonly AppSettings _settings;
     private bool _loading;
 
+    private int _lastEdgeProfiles;
+    private int _lastChromeProfiles;
+    private int _lastTotalTabs;
+    private int _lastTotalThumbs;
+
     public event Action? SettingsChanged;
     public event Action? PreviewRequested;
     public event Action? SyncRequested;
@@ -24,6 +28,7 @@ public partial class MainWindow : Window
         _settings = settings;
         InitializeComponent();
         TryLoadWindowIcon();
+        ApplyLocalization();
         SyncControlsFromSettings();
     }
 
@@ -82,9 +87,48 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        // Hide to system tray instead of terminating background switcher
         e.Cancel = true;
         Hide();
+    }
+
+    public void ApplyLocalization()
+    {
+        SecGeneralText.Text = Loc.Get("SecGeneral");
+        OptEnableTitle.Text = Loc.Get("OptEnableTitle");
+        OptEnableDesc.Text = Loc.Get("OptEnableDesc");
+        OptOutsideTitle.Text = Loc.Get("OptOutsideTitle");
+        OptOutsideDesc.Text = Loc.Get("OptOutsideDesc");
+        OptAutoStartTitle.Text = Loc.Get("OptAutoStartTitle");
+        OptAutoStartDesc.Text = Loc.Get("OptAutoStartDesc");
+        OptLangTitle.Text = Loc.Get("OptLangTitle");
+        OptLangDesc.Text = Loc.Get("OptLangDesc");
+        LangAutoRadio.Content = Loc.Get("LangAuto");
+        LangEnRadio.Content = Loc.Get("LangEn");
+        LangViRadio.Content = Loc.Get("LangVi");
+
+        SecDelayText.Text = Loc.Get("SecDelay");
+        OptDelayTitle.Text = Loc.Get("OptDelayTitle");
+        OptDelayDesc.Text = Loc.Get("OptDelayDesc");
+        Preset0Btn.Content = Loc.Get("PresetZero");
+        Preset120Btn.Content = Loc.Get("PresetDefault");
+        Preset200Btn.Content = Loc.Get("Preset200");
+        Preset300Btn.Content = Loc.Get("Preset300");
+
+        SecLayoutText.Text = Loc.Get("SecLayout");
+        OptColsTitle.Text = Loc.Get("OptColsTitle");
+        OptColsDesc.Text = Loc.Get("OptColsDesc");
+        OptCardSizeTitle.Text = Loc.Get("OptCardSizeTitle");
+        OptCardSizeDesc.Text = Loc.Get("OptCardSizeDesc");
+        SizeSmallRadio.Content = Loc.Get("SizeSmall");
+        SizeMediumRadio.Content = Loc.Get("SizeMedium");
+        SizeLargeRadio.Content = Loc.Get("SizeLarge");
+
+        PreviewBtn.Content = Loc.Get("BtnPreview");
+        SyncBtn.Content = Loc.Get("BtnSync");
+        ExitBtn.Content = Loc.Get("BtnExitApp");
+
+        UpdateDelayReadout((int)Math.Round(DelaySlider.Value / 10.0) * 10);
+        UpdateConnectionStats(_lastEdgeProfiles, _lastChromeProfiles, _lastTotalTabs, _lastTotalThumbs);
     }
 
     public void SyncControlsFromSettings()
@@ -96,9 +140,16 @@ public partial class MainWindow : Window
             ClickOutsideToggle.IsChecked = _settings.ClickOutsideToCancel;
             AutoStartToggle.IsChecked = AppSettings.IsAutoStartEnabled();
 
+            switch (_settings.Language)
+            {
+                case "en": LangEnRadio.IsChecked = true; break;
+                case "vi": LangViRadio.IsChecked = true; break;
+                default: LangAutoRadio.IsChecked = true; break;
+            }
+
             int delay = Math.Clamp(_settings.QuickTapDelayMs, 0, 400);
             DelaySlider.Value = delay;
-            DelayValueText.Text = delay == 0 ? "0 ms (ngay)" : $"{delay} ms";
+            UpdateDelayReadout(delay);
 
             switch (Math.Clamp(_settings.MaxColumns, 3, 6))
             {
@@ -121,14 +172,25 @@ public partial class MainWindow : Window
         }
     }
 
+    private void UpdateDelayReadout(int delayMs)
+    {
+        if (DelayValueText is null) return;
+        DelayValueText.Text = delayMs == 0 ? Loc.Get("DelayZero") : Loc.Format("DelayMs", delayMs);
+    }
+
     public void UpdateConnectionStats(int edgeProfiles, int chromeProfiles, int totalTabs, int totalThumbs)
     {
+        _lastEdgeProfiles = edgeProfiles;
+        _lastChromeProfiles = chromeProfiles;
+        _lastTotalTabs = totalTabs;
+        _lastTotalThumbs = totalThumbs;
+
         int totalProfiles = edgeProfiles + chromeProfiles;
         if (totalProfiles == 0)
         {
             StatusDot.Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(245, 158, 11));
-            StatusLabel.Text = "Chưa kết nối";
-            StatsSubtitle.Text = "Đang chờ kết nối từ extension trên Edge hoặc Chrome...";
+            StatusLabel.Text = Loc.Get("StatusDisconnectedShort");
+            StatsSubtitle.Text = Loc.Get("StatusWaitingSub");
             return;
         }
 
@@ -137,7 +199,7 @@ public partial class MainWindow : Window
         if (edgeProfiles > 0) parts.Add($"{edgeProfiles} Edge");
         if (chromeProfiles > 0) parts.Add($"{chromeProfiles} Chrome");
         StatusLabel.Text = string.Join(" · ", parts);
-        StatsSubtitle.Text = $"Đang theo dõi {totalTabs} tab · {totalThumbs} ảnh thumbnail trong bộ nhớ đệm";
+        StatsSubtitle.Text = Loc.Format("StatsTracking", totalTabs, totalThumbs);
     }
 
     private void EnabledToggle_Changed(object sender, RoutedEventArgs e)
@@ -163,13 +225,23 @@ public partial class MainWindow : Window
         SettingsChanged?.Invoke();
     }
 
+    private void Lang_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        if (sender is System.Windows.Controls.RadioButton { Tag: string lang })
+        {
+            _settings.Language = lang;
+            _settings.Save();
+            Loc.SetLanguage(lang);
+            ApplyLocalization();
+            SettingsChanged?.Invoke();
+        }
+    }
+
     private void DelaySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         int val = (int)Math.Round(DelaySlider.Value / 10.0) * 10;
-        if (DelayValueText is not null)
-        {
-            DelayValueText.Text = val == 0 ? "0 ms (ngay)" : $"{val} ms";
-        }
+        UpdateDelayReadout(val);
         if (_loading) return;
         _settings.QuickTapDelayMs = val;
         _settings.Save();

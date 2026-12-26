@@ -24,6 +24,26 @@ public partial class OverlayWindow : Window
     public static readonly DependencyProperty ScrollMaxHeightProperty =
         DependencyProperty.Register(nameof(ScrollMaxHeight), typeof(double), typeof(OverlayWindow), new PropertyMetadata(524.0));
 
+    public static readonly DependencyProperty PinnedToolTipProperty =
+        DependencyProperty.Register(nameof(PinnedToolTip), typeof(string), typeof(OverlayWindow), new PropertyMetadata("Pinned tab"));
+
+    public static readonly DependencyProperty AudibleToolTipProperty =
+        DependencyProperty.Register(nameof(AudibleToolTip), typeof(string), typeof(OverlayWindow), new PropertyMetadata("Playing audio"));
+
+    public static readonly DependencyProperty CloseToolTipProperty =
+        DependencyProperty.Register(nameof(CloseToolTip), typeof(string), typeof(OverlayWindow), new PropertyMetadata("Close tab (Del)"));
+
+    public string PinnedToolTip { get => (string)GetValue(PinnedToolTipProperty); set => SetValue(PinnedToolTipProperty, value); }
+    public string AudibleToolTip { get => (string)GetValue(AudibleToolTipProperty); set => SetValue(AudibleToolTipProperty, value); }
+    public string CloseToolTip { get => (string)GetValue(CloseToolTipProperty); set => SetValue(CloseToolTipProperty, value); }
+
+    public void ApplyLocalization()
+    {
+        PinnedToolTip = Loc.Get("TipPinned");
+        AudibleToolTip = Loc.Get("TipAudible");
+        CloseToolTip = Loc.Get("TipClose");
+    }
+
     public int Columns
     {
         get => (int)GetValue(ColumnsProperty);

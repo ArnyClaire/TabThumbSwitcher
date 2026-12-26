@@ -202,7 +202,7 @@
                                               Width="22" Height="22"
                                               Margin="0,0,5,0"
                                               VerticalAlignment="Center"
-                                              ToolTip="Tab đã ghim"
+                                              ToolTip="{Binding PinnedToolTip, RelativeSource={RelativeSource AncestorType=Window}}"
                                               Visibility="{Binding Pinned, Converter={StaticResource BoolToVis}}">
                                             <Path Data="M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12Z"
                                                   Fill="#EBFFFFFF"
@@ -222,7 +222,7 @@
                                               Width="22" Height="22"
                                               Margin="0,0,5,0"
                                               VerticalAlignment="Center"
-                                              ToolTip="Đang phát âm thanh"
+                                              ToolTip="{Binding AudibleToolTip, RelativeSource={RelativeSource AncestorType=Window}}"
                                               Visibility="{Binding Audible, Converter={StaticResource BoolToVis}}">
                                             <Path Data="M3,9V15H7L12,20V4L7,9H3M16.5,12C16.5,10.23 15.48,8.71 14,7.97V16.02C15.48,15.29 16.5,13.77 16.5,12Z"
                                                   Fill="#E0FFFFFF"
@@ -235,7 +235,7 @@
                                         <!-- Full-height flush Windows 11 Alt+Tab close button -->
                                         <Button Grid.Column="4"
                                                 Focusable="False"
-                                                ToolTip="Đóng tab (Del)"
+                                                ToolTip="{Binding CloseToolTip, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 Click="CloseCard_Click">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource CloseBtnStyle}">

@@ -65,7 +65,7 @@
             <Setter Property="BorderBrush" Value="#14FFFFFF" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="16,13" />
+            <Setter Property="Padding" Value="16,12" />
             <Setter Property="Margin" Value="0,0,0,6" />
         </Style>
 
@@ -197,11 +197,10 @@
         </Style>
     </Window.Resources>
 
-    <!-- Fallback surface color sits behind Mica when on older Windows; transparent over Mica on Win11 -->
-    <Border x:Name="WindowSurface" Background="#66202020" Padding="20,16,20,18">
+    <Border x:Name="WindowSurface" Background="#66202020" Padding="20,14,20,16">
         <StackPanel>
             <!-- Top Header: App Title + Live Status Pill -->
-            <Grid Margin="0,0,0,16">
+            <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -213,7 +212,7 @@
                                FontWeight="SemiBold"
                                Foreground="#F6FFFFFF" />
                     <TextBlock x:Name="StatsSubtitle"
-                               Text="Đang chờ kết nối từ Edge hoặc Chrome..."
+                               Text="Waiting for extension connection..."
                                FontSize="12"
                                Foreground="#94FFFFFF"
                                Margin="0,2,0,0" />
@@ -229,13 +228,13 @@
                         Padding="10,5">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="#FFF59E0B" Margin="0,0,7,0" VerticalAlignment="Center" />
-                        <TextBlock x:Name="StatusLabel" Text="Chưa kết nối" FontSize="11.5" Foreground="#E6FFFFFF" VerticalAlignment="Center" />
+                        <TextBlock x:Name="StatusLabel" Text="Disconnected" FontSize="11.5" Foreground="#E6FFFFFF" VerticalAlignment="Center" />
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <!-- Section: Hoạt động chung -->
-            <TextBlock Text="Hoạt động" FontSize="12" FontWeight="SemiBold" Foreground="#A0FFFFFF" Margin="2,0,0,6" />
+            <!-- Section: General -->
+            <TextBlock x:Name="SecGeneralText" Text="General" FontSize="12" FontWeight="SemiBold" Foreground="#A0FFFFFF" Margin="2,0,0,6" />
 
             <Border Style="{StaticResource SettingCardStyle}">
                 <Grid>
@@ -244,9 +243,9 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                        <TextBlock Text="Bật bắt phím Ctrl + Tab" FontSize="13.5" Foreground="#F2FFFFFF" />
-                        <TextBlock Text="Tự động kích hoạt trên Microsoft Edge và Google Chrome đã cài extension"
-                                   FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" />
+                        <TextBlock x:Name="OptEnableTitle" Text="Enable Ctrl + Tab switcher" FontSize="13.5" Foreground="#F2FFFFFF" />
+                        <TextBlock x:Name="OptEnableDesc" Text="Active in Microsoft Edge and Google Chrome"
+                                   FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                     <CheckBox x:Name="EnabledToggle" Grid.Column="1" Style="{StaticResource Win11ToggleStyle}"
                               Checked="EnabledToggle_Changed" Unchecked="EnabledToggle_Changed" />
@@ -260,9 +259,9 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                        <TextBlock Text="Nhấn ra ngoài để hủy" FontSize="13.5" Foreground="#F2FFFFFF" />
-                        <TextBlock Text="Click chuột vào vùng bên ngoài lưới sẽ đóng khung xem trước mà không đổi tab"
-                                   FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" />
+                        <TextBlock x:Name="OptOutsideTitle" Text="Click outside to cancel" FontSize="13.5" Foreground="#F2FFFFFF" />
+                        <TextBlock x:Name="OptOutsideDesc" Text="Clicking outside the grid closes it without switching tabs"
+                                   FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                     <CheckBox x:Name="ClickOutsideToggle" Grid.Column="1" Style="{StaticResource Win11ToggleStyle}"
                               Checked="ClickOutsideToggle_Changed" Unchecked="ClickOutsideToggle_Changed" />
@@ -276,17 +275,36 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                        <TextBlock Text="Khởi động cùng Windows" FontSize="13.5" Foreground="#F2FFFFFF" />
-                        <TextBlock Text="Tự chạy ngầm ở khay hệ thống mỗi khi bật máy"
-                                   FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" />
+                        <TextBlock x:Name="OptAutoStartTitle" Text="Start with Windows" FontSize="13.5" Foreground="#F2FFFFFF" />
+                        <TextBlock x:Name="OptAutoStartDesc" Text="Run silently in the system tray when Windows starts"
+                                   FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                     <CheckBox x:Name="AutoStartToggle" Grid.Column="1" Style="{StaticResource Win11ToggleStyle}"
                               Checked="AutoStartToggle_Changed" Unchecked="AutoStartToggle_Changed" />
                 </Grid>
             </Border>
 
-            <!-- Section: Thời gian delay hiển thị -->
-            <TextBlock Text="Độ trễ hiển thị khung thumbnail" FontSize="12" FontWeight="SemiBold" Foreground="#A0FFFFFF" Margin="2,10,0,6" />
+            <Border Style="{StaticResource SettingCardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="OptLangTitle" Text="Language" FontSize="13.5" Foreground="#F2FFFFFF" />
+                        <TextBlock x:Name="OptLangDesc" Text="Auto follows Windows display language"
+                                   FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton x:Name="LangAutoRadio" GroupName="Lang" Content="Auto" Tag="auto" Style="{StaticResource SegmentRadioStyle}" Checked="Lang_Checked" />
+                        <RadioButton x:Name="LangEnRadio" GroupName="Lang" Content="English" Tag="en" Style="{StaticResource SegmentRadioStyle}" Checked="Lang_Checked" />
+                        <RadioButton x:Name="LangViRadio" GroupName="Lang" Content="Tiếng Việt" Tag="vi" Style="{StaticResource SegmentRadioStyle}" Checked="Lang_Checked" Margin="0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Section: Delay -->
+            <TextBlock x:Name="SecDelayText" Text="Thumbnail grid delay" FontSize="12" FontWeight="SemiBold" Foreground="#A0FFFFFF" Margin="2,8,0,6" />
 
             <Border Style="{StaticResource SettingCardStyle}">
                 <StackPanel>
@@ -296,8 +314,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Thời gian chờ trước khi hiện lưới" FontSize="13.5" Foreground="#F2FFFFFF" />
-                            <TextBlock Text="Bấm nhanh hơn mốc này sẽ đảo ngay 2 tab gần nhất không nháy popup (0 ms = hiện ngay)"
+                            <TextBlock x:Name="OptDelayTitle" Text="Popup delay before showing grid" FontSize="13.5" Foreground="#F2FFFFFF" />
+                            <TextBlock x:Name="OptDelayDesc" Text="Quick taps swap your 2 latest tabs with zero flicker (0 ms = show immediately)"
                                        FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" TextWrapping="Wrap" />
                         </StackPanel>
                         <Border Grid.Column="1"
@@ -323,16 +341,16 @@
                             ValueChanged="DelaySlider_ValueChanged" />
 
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <Button Content="0 ms · Hiện ngay" Style="{StaticResource PresetChipStyle}" Tag="0" Click="DelayPreset_Click" />
-                        <Button Content="120 ms · Mặc định" Style="{StaticResource PresetChipStyle}" Tag="120" Click="DelayPreset_Click" />
-                        <Button Content="200 ms" Style="{StaticResource PresetChipStyle}" Tag="200" Click="DelayPreset_Click" />
-                        <Button Content="300 ms" Style="{StaticResource PresetChipStyle}" Tag="300" Click="DelayPreset_Click" />
+                        <Button x:Name="Preset0Btn" Content="0 ms · Instant" Style="{StaticResource PresetChipStyle}" Tag="0" Click="DelayPreset_Click" />
+                        <Button x:Name="Preset120Btn" Content="120 ms · Default" Style="{StaticResource PresetChipStyle}" Tag="120" Click="DelayPreset_Click" />
+                        <Button x:Name="Preset200Btn" Content="200 ms" Style="{StaticResource PresetChipStyle}" Tag="200" Click="DelayPreset_Click" />
+                        <Button x:Name="Preset300Btn" Content="300 ms" Style="{StaticResource PresetChipStyle}" Tag="300" Click="DelayPreset_Click" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
-            <!-- Section: Bố cục lưới -->
-            <TextBlock Text="Bố cục lưới" FontSize="12" FontWeight="SemiBold" Foreground="#A0FFFFFF" Margin="2,10,0,6" />
+            <!-- Section: Layout -->
+            <TextBlock x:Name="SecLayoutText" Text="Grid layout" FontSize="12" FontWeight="SemiBold" Foreground="#A0FFFFFF" Margin="2,8,0,6" />
 
             <Border Style="{StaticResource SettingCardStyle}">
                 <Grid>
@@ -341,8 +359,8 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="Số cột tối đa mỗi hàng" FontSize="13.5" Foreground="#F2FFFFFF" />
-                        <TextBlock Text="Tự động thu gọn nếu cửa sổ có ít tab hơn" FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" />
+                        <TextBlock x:Name="OptColsTitle" Text="Maximum columns per row" FontSize="13.5" Foreground="#F2FFFFFF" />
+                        <TextBlock x:Name="OptColsDesc" Text="Automatically shrinks when fewer tabs are open" FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <RadioButton x:Name="Col3Radio" GroupName="Cols" Content="3" Tag="3" Style="{StaticResource SegmentRadioStyle}" Checked="Cols_Checked" />
@@ -360,19 +378,19 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="Kích thước thẻ thumbnail" FontSize="13.5" Foreground="#F2FFFFFF" />
-                        <TextBlock Text="Điều chỉnh độ lớn mỗi thẻ xem trước" FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" />
+                        <TextBlock x:Name="OptCardSizeTitle" Text="Thumbnail card size" FontSize="13.5" Foreground="#F2FFFFFF" />
+                        <TextBlock x:Name="OptCardSizeDesc" Text="Adjust the size of each preview card" FontSize="11.5" Foreground="#88FFFFFF" Margin="0,2,0,0" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <RadioButton x:Name="SizeSmallRadio" GroupName="CardSize" Content="Gọn" Tag="small" Style="{StaticResource SegmentRadioStyle}" Checked="CardSize_Checked" />
-                        <RadioButton x:Name="SizeMediumRadio" GroupName="CardSize" Content="Vừa" Tag="medium" Style="{StaticResource SegmentRadioStyle}" Checked="CardSize_Checked" />
-                        <RadioButton x:Name="SizeLargeRadio" GroupName="CardSize" Content="Lớn" Tag="large" Style="{StaticResource SegmentRadioStyle}" Checked="CardSize_Checked" Margin="0" />
+                        <RadioButton x:Name="SizeSmallRadio" GroupName="CardSize" Content="Compact" Tag="small" Style="{StaticResource SegmentRadioStyle}" Checked="CardSize_Checked" />
+                        <RadioButton x:Name="SizeMediumRadio" GroupName="CardSize" Content="Medium" Tag="medium" Style="{StaticResource SegmentRadioStyle}" Checked="CardSize_Checked" />
+                        <RadioButton x:Name="SizeLargeRadio" GroupName="CardSize" Content="Large" Tag="large" Style="{StaticResource SegmentRadioStyle}" Checked="CardSize_Checked" Margin="0" />
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- Footer Actions -->
-            <Grid Margin="0,12,0,0">
+            <Grid Margin="0,10,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -380,19 +398,22 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0"
-                        Content="Xem thử giao diện"
+                <Button x:Name="PreviewBtn"
+                        Grid.Column="0"
+                        Content="Preview overlay"
                         Style="{StaticResource Win11ButtonStyle}"
                         Margin="0,0,8,0"
                         Click="PreviewBtn_Click" />
 
-                <Button Grid.Column="1"
-                        Content="Đồng bộ tab"
+                <Button x:Name="SyncBtn"
+                        Grid.Column="1"
+                        Content="Sync tabs"
                         Style="{StaticResource Win11ButtonStyle}"
                         Click="SyncBtn_Click" />
 
-                <Button Grid.Column="3"
-                        Content="Thoát ứng dụng"
+                <Button x:Name="ExitBtn"
+                        Grid.Column="3"
+                        Content="Exit app"
                         Style="{StaticResource Win11ButtonStyle}"
                         Foreground="#D0FFFFFF"
                         Click="ExitBtn_Click" />
