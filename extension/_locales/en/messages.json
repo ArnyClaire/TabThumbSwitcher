@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "TabThumb Switcher"
+  },
+  "extShortName": {
+    "message": "TabThumb"
+  },
+  "extDescription": {
+    "message": "Switch tabs in most-recently-used (MRU) order with Ctrl+Tab and Windows 11-style thumbnail previews (requires companion Windows app)."
+  },
+  "statusChecking": {
+    "message": "Checking connection..."
+  },
+  "statusConnected": {
+    "message": "Connected to Windows App"
+  },
+  "statusDisconnected": {
+    "message": "Windows App not detected"
+  },
+  "labelBrowser": {
+    "message": "Browser"
+  },
+  "labelTrackedTabs": {
+    "message": "Tracked tabs"
+  },
+  "labelCachedThumbs": {
+    "message": "Cached thumbnails"
+  },
+  "setupTitle": {
+    "message": "Companion Windows app required"
+  },
+  "setupDesc": {
+    "message": "Browsers block extensions from overriding Ctrl+Tab directly. Install the lightweight offline Windows app to enable Ctrl+Tab and native thumbnail previews."
+  },
+  "setupStep1": {
+    "message": "1. Download & run TabThumb Switcher for Windows."
+  },
+  "setupStep2": {
+    "message": "2. It connects automatically in the background (100% offline)."
+  },
+  "btnDownloadApp": {
+    "message": "Download Windows App"
+  },
+  "smartCloseLabel": {
+    "message": "Return to last active tab when closing a tab"
+  },
+  "btnSync": {
+    "message": "Sync tabs now"
+  },
+  "btnRetry": {
+    "message": "Retry connection"
+  },
+  "btnSyncing": {
+    "message": "Syncing..."
+  },
+  "footerHint": {
+    "message": "Hold Ctrl + Tab to open the thumbnail switcher"
+  }
+}

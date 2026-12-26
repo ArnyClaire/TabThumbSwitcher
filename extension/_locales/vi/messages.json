@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "TabThumb Switcher"
+  },
+  "extShortName": {
+    "message": "TabThumb"
+  },
+  "extDescription": {
+    "message": "Chuyển đổi tab theo thứ tự dùng gần nhất (MRU) bằng Ctrl+Tab kèm khung xem trước thumbnail kiểu Windows 11 (cần cài kèm App Windows)."
+  },
+  "statusChecking": {
+    "message": "Đang kiểm tra kết nối..."
+  },
+  "statusConnected": {
+    "message": "Đã kết nối App Windows"
+  },
+  "statusDisconnected": {
+    "message": "Chưa phát hiện App Windows"
+  },
+  "labelBrowser": {
+    "message": "Trình duyệt"
+  },
+  "labelTrackedTabs": {
+    "message": "Tab đang theo dõi"
+  },
+  "labelCachedThumbs": {
+    "message": "Ảnh thumbnail đã lưu"
+  },
+  "setupTitle": {
+    "message": "Cần cài kèm App Windows"
+  },
+  "setupDesc": {
+    "message": "Trình duyệt không cho extension tự bắt phím Ctrl+Tab. Hãy cài App Windows gọn nhẹ (chạy 100% offline) để bật Ctrl+Tab và khung thumbnail native."
+  },
+  "setupStep1": {
+    "message": "1. Tải và mở bộ cài TabThumb Switcher cho Windows."
+  },
+  "setupStep2": {
+    "message": "2. Extension sẽ tự động kết nối ngay khi App chạy."
+  },
+  "btnDownloadApp": {
+    "message": "Tải App Windows"
+  },
+  "smartCloseLabel": {
+    "message": "Khi đóng tab, tự quay về tab vừa xem gần nhất"
+  },
+  "btnSync": {
+    "message": "Đồng bộ lại với App Windows"
+  },
+  "btnRetry": {
+    "message": "Thử kết nối lại"
+  },
+  "btnSyncing": {
+    "message": "Đang đồng bộ..."
+  },
+  "footerHint": {
+    "message": "Giữ Ctrl + Tab để mở khung xem trước thumbnail"
+  }
+}
