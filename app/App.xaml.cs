@@ -25,11 +25,11 @@ public partial class App : System.Windows.Application
     private OutsideClickHookService? _outsideClickHook;
     private OverlayWindow? _overlay;
     private MainWindow? _mainWindow;
+    private TrayMenuWindow? _trayMenu;
 
     private WinForms.NotifyIcon? _trayIcon;
-    private WinForms.ToolStripMenuItem? _statusMenuItem;
-    private WinForms.ToolStripMenuItem? _enabledMenuItem;
-    private WinForms.ToolStripMenuItem? _autoStartMenuItem;
+    private string _lastStatusText = "Chưa kết nối trình duyệt nào";
+    private bool _lastConnected;
 
     // Active Ctrl+Tab (or Preview) session state
     private volatile bool _sessionActive;
@@ -188,7 +188,7 @@ public partial class App : System.Windows.Application
         {
             if (_hook is not null) _hook.IsEnabled = _settings.Enabled;
             ApplyOverlayAppearance();
-            SyncTrayMenuChecks();
+            SyncTrayMenuState();
         };
         _mainWindow.PreviewRequested += ShowPreviewOverlay;
         _mainWindow.SyncRequested += () => _ = _hub?.RequestSyncAllAsync();
@@ -404,78 +404,53 @@ public partial class App : System.Windows.Application
         }
         catch { }
 
-        var menu = new WinForms.ContextMenuStrip();
-
-        var openItem = new WinForms.ToolStripMenuItem("Mở cài đặt...")
+        _trayMenu = new TrayMenuWindow();
+        _trayMenu.OpenSettingsClicked += ShowSettingsWindow;
+        _trayMenu.ToggleEnabledClicked += () =>
         {
-            Font = new Drawing.Font("Segoe UI", 9f, Drawing.FontStyle.Bold)
-        };
-        openItem.Click += (_, _) => ShowSettingsWindow();
-        menu.Items.Add(openItem);
-
-        _statusMenuItem = new WinForms.ToolStripMenuItem("Đang chờ kết nối trình duyệt...") { Enabled = false };
-        menu.Items.Add(_statusMenuItem);
-        menu.Items.Add(new WinForms.ToolStripSeparator());
-
-        _enabledMenuItem = new WinForms.ToolStripMenuItem("Bật bắt phím Ctrl + Tab")
-        {
-            Checked = _settings.Enabled,
-            CheckOnClick = true
-        };
-        _enabledMenuItem.CheckedChanged += (_, _) =>
-        {
-            _settings.Enabled = _enabledMenuItem.Checked;
+            _settings.Enabled = !_settings.Enabled;
             if (_hook is not null) _hook.IsEnabled = _settings.Enabled;
             _settings.Save();
             _mainWindow?.SyncControlsFromSettings();
+            SyncTrayMenuState();
         };
-        menu.Items.Add(_enabledMenuItem);
-
-        _autoStartMenuItem = new WinForms.ToolStripMenuItem("Khởi động cùng Windows")
+        _trayMenu.ToggleAutoStartClicked += () =>
         {
-            Checked = AppSettings.IsAutoStartEnabled(),
-            CheckOnClick = true
-        };
-        _autoStartMenuItem.CheckedChanged += (_, _) =>
-        {
-            AppSettings.SetAutoStart(_autoStartMenuItem.Checked);
+            bool next = !AppSettings.IsAutoStartEnabled();
+            AppSettings.SetAutoStart(next);
             _mainWindow?.SyncControlsFromSettings();
+            SyncTrayMenuState();
         };
-        menu.Items.Add(_autoStartMenuItem);
-
-        menu.Items.Add(new WinForms.ToolStripSeparator());
-
-        var syncItem = new WinForms.ToolStripMenuItem("Đồng bộ lại danh sách tab");
-        syncItem.Click += (_, _) => _ = _hub?.RequestSyncAllAsync();
-        menu.Items.Add(syncItem);
-
-        var exitItem = new WinForms.ToolStripMenuItem("Thoát");
-        exitItem.Click += (_, _) => ExitApplication();
-        menu.Items.Add(exitItem);
+        _trayMenu.SyncClicked += () => _ = _hub?.RequestSyncAllAsync();
+        _trayMenu.ExitClicked += ExitApplication;
 
         _trayIcon = new WinForms.NotifyIcon
         {
             Icon = icon ?? Drawing.SystemIcons.Application,
             Text = "TabThumb Switcher",
-            ContextMenuStrip = menu,
             Visible = true
         };
-        _trayIcon.MouseClick += (_, args) =>
+        _trayIcon.MouseUp += (_, args) =>
         {
             if (args.Button == WinForms.MouseButtons.Left)
             {
                 ShowSettingsWindow();
             }
+            else if (args.Button == WinForms.MouseButtons.Right)
+            {
+                SyncTrayMenuState();
+                _trayMenu.ShowAtCursor();
+            }
         };
     }
 
-    private void SyncTrayMenuChecks()
+    private void SyncTrayMenuState()
     {
-        if (_enabledMenuItem is not null && _enabledMenuItem.Checked != _settings.Enabled)
-            _enabledMenuItem.Checked = _settings.Enabled;
-        bool auto = AppSettings.IsAutoStartEnabled();
-        if (_autoStartMenuItem is not null && _autoStartMenuItem.Checked != auto)
-            _autoStartMenuItem.Checked = auto;
+        _trayMenu?.UpdateState(
+            _lastStatusText,
+            _lastConnected,
+            _settings.Enabled,
+            AppSettings.IsAutoStartEnabled());
     }
 
     private void UpdateAllStatus()
@@ -485,23 +460,24 @@ public partial class App : System.Windows.Application
 
         _mainWindow?.UpdateConnectionStats(edge, chrome, tabs, thumbs);
 
-        if (_statusMenuItem is not null && _trayIcon is not null)
+        _lastConnected = (edge + chrome) > 0;
+        if (!_lastConnected)
         {
-            string text;
-            if (edge == 0 && chrome == 0)
-            {
-                text = "Chưa kết nối trình duyệt nào";
-            }
-            else
-            {
-                var parts = new List<string>();
-                if (edge > 0) parts.Add($"{edge} Edge");
-                if (chrome > 0) parts.Add($"{chrome} Chrome");
-                text = "Đã kết nối: " + string.Join(", ", parts);
-            }
-            _statusMenuItem.Text = text;
-            _trayIcon.Text = text.Length > 63 ? text[..63] : text;
+            _lastStatusText = "Chưa kết nối trình duyệt nào";
         }
+        else
+        {
+            var parts = new List<string>();
+            if (edge > 0) parts.Add($"{edge} Edge");
+            if (chrome > 0) parts.Add($"{chrome} Chrome");
+            _lastStatusText = "Đã kết nối: " + string.Join(", ", parts);
+        }
+
+        if (_trayIcon is not null)
+        {
+            _trayIcon.Text = _lastStatusText.Length > 63 ? _lastStatusText[..63] : _lastStatusText;
+        }
+        SyncTrayMenuState();
     }
 
     private void ExitApplication()
