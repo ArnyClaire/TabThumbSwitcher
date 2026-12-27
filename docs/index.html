@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabThumb Switcher | Native Ctrl+Tab Previews for Edge &amp; Chrome</title>
+  <meta name="description" content="Switch browser tabs in most-recently-used order with Ctrl+Tab and native Windows 11 thumbnail previews for Microsoft Edge and Google Chrome." />
+  <link rel="icon" type="image/png" href="assets/logo-300x300.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <style>
+    :root {
+      --bg: #111113;
+      --surface: #18181b;
+      --surface-elevated: #202024;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f6;
+      --text-muted: #a1a1aa;
+      --text-subtle: #71717a;
+      --accent: #60cdff;
+      --accent-hover: #7ad6ff;
+      --accent-ink: #0a1014;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation: single line, 64px height cap */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: rgba(17, 17, 19, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-link {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      transition: color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 2px;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+
+    /* Hero: Asymmetric split (5/7), crisp top spacing (max pt-20, no floating void) */
+    .hero {
+      padding: 64px 0 76px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-copy h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.2vw, 2.85rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .hero-copy p {
+      margin-top: 18px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      max-width: 44ch;
+    }
+
+    .cta-row {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-elevated);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn i {
+      font-size: 17px;
+    }
+
+    .hero-visual {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: auto;
+    }
+
+    /* Section 2: Install & SmartScreen Guide (2-step strip + clear notice) */
+    .section {
+      padding: 72px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      max-width: 58ch;
+      margin-bottom: 36px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .section-head p {
+      margin-top: 10px;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .step-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-card h3 {
+      font-size: 16.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .text-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .text-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* SmartScreen transparent helper block */
+    .smartscreen-box {
+      margin-top: 20px;
+      background: #17181c;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+    }
+
+    .smartscreen-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .smartscreen-head i {
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .smartscreen-head h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .smartscreen-box > p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 78ch;
+      margin-bottom: 16px;
+    }
+
+    .click-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .click-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .click-arrow {
+      color: var(--text-subtle);
+      font-size: 14px;
+    }
+
+    .verify-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+
+    /* Section 3: Settings Showcase (Reversed split with real screenshot) */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .showcase-media {
+      display: flex;
+      justify-content: center;
+    }
+
+    .showcase-media img {
+      max-width: 520px;
+      width: 100%;
+      height: auto;
+    }
+
+    .showcase-copy h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 2.4vw, 2.05rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .showcase-copy > p {
+      margin-top: 12px;
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 44ch;
+    }
+
+    .shortcut-list {
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .shortcut-keys {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .shortcut-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Section 4: Asymmetric 3-cell Bento (exact 3 items = 3 cells, varied surfaces) */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .bento-cell {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 26px;
+      background: var(--surface);
+    }
+
+    .bento-wide {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(96, 205, 255, 0.08) 0%, rgba(24, 24, 27, 0.96) 62%);
+      border-color: rgba(96, 205, 255, 0.22);
+    }
+
+    .bento-full {
+      grid-column: span 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background: #141518;
+    }
+
+    .bento-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 19px;
+      margin-bottom: 14px;
+    }
+
+    .bento-cell h3 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .bento-cell p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 58ch;
+    }
+
+    .offline-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .offline-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      font-size: 13.5px;
+      color: var(--text-subtle);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* Subtle reveal transition honoring prefers-reduced-motion */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .btn { transition: none; }
+    }
+
+    /* Explicit mobile collapse (< 900px and < 640px) */
+    @media (max-width: 900px) {
+      .hero {
+        min-height: auto;
+        padding: 40px 0 56px;
+      }
+      .hero-grid,
+      .showcase-grid,
+      .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+      .bento-wide,
+      .bento-full {
+        grid-column: span 1;
+      }
+      .bento-full {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .nav-right { gap: 10px; }
+      .brand span { font-size: 14px; }
+      .nav-link.hide-mobile { display: none; }
+      .section { padding: 52px 0; }
+      .cta-row { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .shortcut-item { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .shortcut-desc { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="assets/logo-300x300.png" alt="TabThumb Switcher logo" />
+        <span>TabThumb Switcher</span>
+      </a>
+      <nav class="nav-right" aria-label="Primary">
+        <a class="nav-link hide-mobile" href="#install" data-i18n="navInstall">Setup Guide</a>
+        <a class="nav-link" href="https://github.com/ArnyClaire/TabThumbSwitcher" target="_blank" rel="noopener">GitHub</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" id="btnEn" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="btnVi" aria-pressed="false">VI</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero: Asymmetric 5/7 Split -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 data-i18n="heroTitle">Ctrl+Tab for your recent tabs.</h1>
+          <p data-i18n="heroSub">
+            A native Windows 11 thumbnail switcher for Microsoft Edge and Google Chrome. Instant two-tab flip, 100% offline.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary"
+               href="https://github.com/ArnyClaire/TabThumbSwitcher/releases/download/v1.0.0/TabThumbSwitcher-Setup-v1.0.0.exe">
+              <i class="ph ph-download-simple" aria-hidden="true"></i>
+              <span data-i18n="ctaDownload">Download for Windows</span>
+            </a>
+            <a class="btn btn-secondary"
+               href="https://microsoftedge.microsoft.com/addons/detail/tabthumb-switcher/plbfonlahdghgaihigkkecgafhggnech"
+               target="_blank" rel="noopener">
+              <i class="ph ph-puzzle-piece" aria-hidden="true"></i>
+              <span data-i18n="ctaEdge">Get Edge Extension</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <img src="assets/screenshot-1-thumbnail-grid-1280x800.png"
+               alt="TabThumb Switcher thumbnail grid overlay showing seven browser tabs in Windows 11 Acrylic style" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 2-Step Setup + Transparent SmartScreen Helper -->
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 data-i18n="installHeading">Ready in two quick steps</h2>
+          <p data-i18n="installSub">
+            Browsers lock Ctrl+Tab from extensions, so TabThumb pairs a Manifest V3 extension with a tiny local Windows helper.
+          </p>
+        </div>
+
+        <div class="steps-grid reveal">
+          <article class="step-card">
+            <div class="step-top">
+              <span class="step-num">1</span>
+              <div>
+                <h3 data-i18n="step1Title">Install the browser extension</h3>
+                <p data-i18n="step1Desc">
+                  Add TabThumb Switcher directly from Microsoft Edge Add-ons. For Google Chrome, load the unpacked extension folder from GitHub.
+                </p>
+              </div>
+            </div>
+            <div class="step-meta">
+              <span data-i18n="step1Note">Manifest V3, zero tracking</span>
+              <a class="text-link"
+                 href="https://microsoftedge.microsoft.com/addons/detail/tabthumb-switcher/plbfonlahdghgaihigkkecgafhggnech"
+                 target="_blank" rel="noopener">
+                <span data-i18n="ctaEdge">Get Edge Extension</span>
+                <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div class="step-top">
+              <span class="step-num">2</span>
+              <div>
+                <h3 data-i18n="step2Title">Run the Windows installer</h3>
+                <p data-i18n="step2Desc">
+                  Open TabThumbSwitcher-Setup-v1.0.0.exe. It installs per-user with no Administrator prompt and requires no separate .NET download.
+                </p>
+              </div>
+            </div>
+            <div class="step-meta">
+              <span data-i18n="step2Note">Windows 10 / 11 (64-bit)</span>
+              <a class="text-link"
+                 href="https://github.com/ArnyClaire/TabThumbSwitcher/releases/download/v1.0.0/TabThumbSwitcher-Setup-v1.0.0.exe">
+                <span data-i18n="ctaDownload">Download for Windows</span>
+                <i class="ph ph-download-simple" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="smartscreen-box reveal">
+          <div class="smartscreen-head">
+            <i class="ph ph-shield-check" aria-hidden="true"></i>
+            <h3 data-i18n="ssTitle">Seeing "isn't commonly downloaded" in Edge?</h3>
+          </div>
+          <p data-i18n="ssDesc">
+            Because this open-source installer is newly published and not yet distributed via Microsoft Store signing, Edge displays a standard reputation check on first download. Follow these clicks to keep the file:
+          </p>
+          <div class="click-flow" aria-label="Steps to keep download">
+            <span class="click-step" data-i18n="ssStep1">Downloads menu</span>
+            <i class="ph ph-caret-right click-arrow" aria-hidden="true"></i>
+            <span class="click-step" data-i18n="ssStep2">More actions (...)</span>
+            <i class="ph ph-caret-right click-arrow" aria-hidden="true"></i>
+            <span class="click-step" data-i18n="ssStep3">Keep</span>
+            <i class="ph ph-caret-right click-arrow" aria-hidden="true"></i>
+            <span class="click-step" data-i18n="ssStep4">Show more</span>
+            <i class="ph ph-caret-right click-arrow" aria-hidden="true"></i>
+            <span class="click-step" data-i18n="ssStep5">Keep anyway</span>
+          </div>
+          <div class="verify-row">
+            <span data-i18n="ssNote">Want to verify the code yourself? Every line is public under the MIT license.</span>
+            <a class="text-link" href="https://github.com/ArnyClaire/TabThumbSwitcher" target="_blank" rel="noopener">
+              <span data-i18n="ssSource">Inspect source on GitHub</span>
+              <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Native Settings & Keyboard Control -->
+    <section class="section">
+      <div class="container showcase-grid reveal">
+        <div class="showcase-media">
+          <img src="assets/settings-window.png"
+               alt="TabThumb Switcher Windows 11 Settings window showing popup delay slider, column selector, and card size controls" />
+        </div>
+
+        <div class="showcase-copy">
+          <h2 data-i18n="settingsHeading">Tuned to how fast you switch.</h2>
+          <p data-i18n="settingsSub">
+            Adjust quick-tap delay from 0 to 400 ms, grid density, card size, and language from a native Windows 11 Mica settings window.
+          </p>
+
+          <div class="shortcut-list">
+            <div class="shortcut-item">
+              <span class="shortcut-keys"><kbd>Ctrl</kbd><span>+</span><kbd>Tab</kbd></span>
+              <span class="shortcut-desc" data-i18n="keyQuick">Quick tap swaps 2 tabs, hold opens grid</span>
+            </div>
+            <div class="shortcut-item">
+              <span class="shortcut-keys"><kbd>Del</kbd><span>/</span><kbd>W</kbd></span>
+              <span class="shortcut-desc" data-i18n="keyClose">Close the highlighted tab live</span>
+            </div>
+            <div class="shortcut-item">
+              <span class="shortcut-keys"><kbd>Esc</kbd></span>
+              <span class="shortcut-desc" data-i18n="keyCancel">Or click outside the grid to cancel</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Asymmetric 3-Cell Bento -->
+    <section class="section">
+      <div class="container">
+        <div class="bento-grid reveal">
+          <article class="bento-cell bento-wide">
+            <div class="bento-icon"><i class="ph ph-lightning" aria-hidden="true"></i></div>
+            <h3 data-i18n="bento1Title">Zero-flicker two-tab flip</h3>
+            <p data-i18n="bento1Desc">
+              Release Ctrl faster than your configured delay (120 ms by default) to bounce directly between your two most recent tabs without flashing the grid overlay.
+            </p>
+          </article>
+
+          <article class="bento-cell">
+            <div class="bento-icon"><i class="ph ph-browsers" aria-hidden="true"></i></div>
+            <h3 data-i18n="bento2Title">Works on every page</h3>
+            <p data-i18n="bento2Desc">
+              Rendered natively by Windows, so New Tab, PDFs, Settings, and internal browser tabs never block the switcher.
+            </p>
+          </article>
+
+          <article class="bento-cell bento-full">
+            <div>
+              <h3 data-i18n="bento3Title">Private by architecture</h3>
+              <p data-i18n="bento3Desc">
+                Tab titles and preview thumbnails travel strictly over your local loopback address and stay in memory. Nothing ever leaves your computer.
+              </p>
+            </div>
+            <div class="offline-pills">
+              <span class="offline-pill">127.0.0.1 only</span>
+              <span class="offline-pill">Manifest V3</span>
+              <span class="offline-pill">MIT Open Source</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>TabThumb Switcher</span>
+      <div class="footer-links">
+        <a href="https://github.com/ArnyClaire/TabThumbSwitcher/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noopener" data-i18n="footPrivacy">Privacy Policy</a>
+        <a href="https://github.com/ArnyClaire/TabThumbSwitcher/releases/latest" target="_blank" rel="noopener" data-i18n="footReleases">All Releases</a>
+        <a href="https://github.com/ArnyClaire/TabThumbSwitcher/issues" target="_blank" rel="noopener" data-i18n="footIssues">Report an Issue</a>
+        <a href="https://github.com/ArnyClaire/TabThumbSwitcher/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const COPY = {
+        en: {
+          navInstall: "Setup Guide",
+          heroTitle: "Ctrl+Tab for your recent tabs.",
+          heroSub: "A native Windows 11 thumbnail switcher for Microsoft Edge and Google Chrome. Instant two-tab flip, 100% offline.",
+          ctaDownload: "Download for Windows",
+          ctaEdge: "Get Edge Extension",
+          installHeading: "Ready in two quick steps",
+          installSub: "Browsers lock Ctrl+Tab from extensions, so TabThumb pairs a Manifest V3 extension with a tiny local Windows helper.",
+          step1Title: "Install the browser extension",
+          step1Desc: "Add TabThumb Switcher directly from Microsoft Edge Add-ons. For Google Chrome, load the unpacked extension folder from GitHub.",
+          step1Note: "Manifest V3, zero tracking",
+          step2Title: "Run the Windows installer",
+          step2Desc: "Open TabThumbSwitcher-Setup-v1.0.0.exe. It installs per-user with no Administrator prompt and requires no separate .NET download.",
+          step2Note: "Windows 10 / 11 (64-bit)",
+          ssTitle: "Seeing \"isn't commonly downloaded\" in Edge?",
+          ssDesc: "Because this open-source installer is newly published and not yet distributed via Microsoft Store signing, Edge displays a standard reputation check on first download. Follow these clicks to keep the file:",
+          ssStep1: "Downloads menu",
+          ssStep2: "More actions (...)",
+          ssStep3: "Keep",
+          ssStep4: "Show more",
+          ssStep5: "Keep anyway",
+          ssNote: "Want to verify the code yourself? Every line is public under the MIT license.",
+          ssSource: "Inspect source on GitHub",
+          settingsHeading: "Tuned to how fast you switch.",
+          settingsSub: "Adjust quick-tap delay from 0 to 400 ms, grid density, card size, and language from a native Windows 11 Mica settings window.",
+          keyQuick: "Quick tap swaps 2 tabs, hold opens grid",
+          keyClose: "Close the highlighted tab live",
+          keyCancel: "Or click outside the grid to cancel",
+          bento1Title: "Zero-flicker two-tab flip",
+          bento1Desc: "Release Ctrl faster than your configured delay (120 ms by default) to bounce directly between your two most recent tabs without flashing the grid overlay.",
+          bento2Title: "Works on every page",
+          bento2Desc: "Rendered natively by Windows, so New Tab, PDFs, Settings, and internal browser tabs never block the switcher.",
+          bento3Title: "Private by architecture",
+          bento3Desc: "Tab titles and preview thumbnails travel strictly over your local loopback address and stay in memory. Nothing ever leaves your computer.",
+          footPrivacy: "Privacy Policy",
+          footReleases: "All Releases",
+          footIssues: "Report an Issue"
+        },
+        vi: {
+          navInstall: "Hướng dẫn cài",
+          heroTitle: "Ctrl+Tab cho tab vừa xem.",
+          heroSub: "Khung chuyển tab thumbnail chuẩn Windows 11 cho Edge và Chrome. Đảo nhanh 2 tab gần nhất, chạy 100% offline.",
+          ctaDownload: "Tải App Windows",
+          ctaEdge: "Cài trên Edge Store",
+          installHeading: "Cài đặt gọn trong 2 bước",
+          installSub: "Trình duyệt khóa phím Ctrl+Tab với extension, nên TabThumb kết hợp tiện ích Manifest V3 cùng một app Windows gọn nhẹ.",
+          step1Title: "Cài tiện ích cho trình duyệt",
+          step1Desc: "Cài trực tiếp TabThumb Switcher từ Microsoft Edge Add-ons. Với Google Chrome, tải gói extension trên GitHub để nạp thủ công.",
+          step1Note: "Chuẩn Manifest V3, không theo dõi",
+          step2Title: "Chạy bộ cài trên Windows",
+          step2Desc: "Mở file TabThumbSwitcher-Setup-v1.0.0.exe. Cài theo user không đòi quyền Admin và không cần tải thêm .NET.",
+          step2Note: "Windows 10 / 11 (64-bit)",
+          ssTitle: "Nếu Edge báo \"isn't commonly downloaded\"?",
+          ssDesc: "Vì bộ cài mã nguồn mở mới phát hành và đang chờ phân phối ký số trên Microsoft Store, Edge sẽ hiện cảnh báo kiểm tra uy tín quen thuộc ở lần tải đầu. Bạn chỉ cần bấm theo thứ tự sau để giữ file:",
+          ssStep1: "Mục Tải xuống",
+          ssStep2: "Tùy chọn (...)",
+          ssStep3: "Giữ (Keep)",
+          ssStep4: "Hiển thị thêm",
+          ssStep5: "Vẫn giữ (Keep anyway)",
+          ssNote: "Muốn tự kiểm tra mã nguồn? Toàn bộ code công khai theo giấy phép MIT.",
+          ssSource: "Xem mã nguồn trên GitHub",
+          settingsHeading: "Tinh chỉnh đúng nhịp tay của bạn.",
+          settingsSub: "Chỉnh độ trễ 0 tới 400 ms, số cột, kích thước thẻ và ngôn ngữ trực tiếp trong cửa sổ cài đặt chuẩn Windows 11 Mica.",
+          keyQuick: "Bấm nhanh đảo 2 tab, giữ mở lưới",
+          keyClose: "Đóng ngay tab đang chọn",
+          keyCancel: "Hoặc click ra ngoài lưới để hủy",
+          bento1Title: "Đảo nhanh 2 tab không nháy khung",
+          bento1Desc: "Thả phím Ctrl nhanh hơn mốc trễ đã chọn (mặc định 120 ms) để chuyển tức thì qua lại giữa 2 tab vừa xem mà không làm nháy lưới thumbnail.",
+          bento2Title: "Hoạt động trên mọi trang",
+          bento2Desc: "Khung chọn được vẽ trực tiếp bởi Windows nên chạy mượt ngay cả ở New Tab, file PDF, Cài đặt hay các trang nội bộ.",
+          bento3Title: "Riêng tư từ kiến trúc gốc",
+          bento3Desc: "Tiêu đề và ảnh chụp tab chỉ đi qua kết nối nội bộ 127.0.0.1 ngay trên máy và xóa khi đóng tab. Không có máy chủ ngoài.",
+          footPrivacy: "Chính sách riêng tư",
+          footReleases: "Tất cả phiên bản",
+          footIssues: "Báo lỗi / Góp ý"
+        }
+      };
+
+      const btnEn = document.getElementById("btnEn");
+      const btnVi = document.getElementById("btnVi");
+
+      function setLang(lang) {
+        const dict = COPY[lang] || COPY.en;
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        btnEn.setAttribute("aria-pressed", String(lang === "en"));
+        btnVi.setAttribute("aria-pressed", String(lang === "vi"));
+        try { localStorage.setItem("tabthumb-lang", lang); } catch (_) {}
+      }
+
+      btnEn.addEventListener("click", () => setLang("en"));
+      btnVi.addEventListener("click", () => setLang("vi"));
+
+      let initial = "en";
+      try {
+        const saved = localStorage.getItem("tabthumb-lang");
+        if (saved === "en" || saved === "vi") {
+          initial = saved;
+        } else if ((navigator.language || "").toLowerCase().startsWith("vi")) {
+          initial = "vi";
+        }
+      } catch (_) {}
+      setLang(initial);
+
+      // Clean IntersectionObserver reveal (zero window scroll listeners)
+      const reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add("in-view"));
+      }
+    })();
+  </script>
+</body>
+</html>

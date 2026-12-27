@@ -1,6 +1,6 @@
 'use strict';
 
-const DOWNLOAD_RELEASES_URL = 'https://github.com/ArnyClaire/TabThumbSwitcher/releases/latest';
+const DOWNLOAD_RELEASES_URL = 'https://arnyclaire.github.io/TabThumbSwitcher/#install';
 
 const statusDot = document.getElementById('statusDot');
 const statusText = document.getElementById('statusText');

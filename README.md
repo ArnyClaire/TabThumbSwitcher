@@ -8,7 +8,7 @@
   <a href="https://microsoftedge.microsoft.com/addons/detail/tabthumb-switcher/plbfonlahdghgaihigkkecgafhggnech">
     <img src="https://img.shields.io/badge/Microsoft%20Edge%20Add--ons-Install-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Install on Microsoft Edge Add-ons" />
   </a>
-  <a href="https://github.com/ArnyClaire/TabThumbSwitcher/releases/latest">
+  <a href="https://arnyclaire.github.io/TabThumbSwitcher/">
     <img src="https://img.shields.io/badge/Windows%2010%2F11-Download%20App-22C55E?style=for-the-badge&logo=windows11&logoColor=white" alt="Download Windows Companion App" />
   </a>
 </p>
