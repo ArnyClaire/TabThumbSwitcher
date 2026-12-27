@@ -205,6 +205,24 @@ public static class Win32Interop
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CloseHandle(IntPtr hObject);
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetCurrentPackageFullName(ref int packageFullNameLength, StringBuilder? packageFullName);
+
+    public static bool IsRunningAsMsix()
+    {
+        try
+        {
+            int len = 0;
+            int res = GetCurrentPackageFullName(ref len, null);
+            // ERROR_INSUFFICIENT_BUFFER (122) means we ARE inside an MSIX package
+            return res == 122 || res == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
 
     private static IntPtr _cachedHwnd = IntPtr.Zero;

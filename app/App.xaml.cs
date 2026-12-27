@@ -147,6 +147,18 @@ public partial class App : System.Windows.Application
         UpdateAllStatus();
 
         bool startMinimized = e.Args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase));
+        if (!startMinimized && Win32Interop.IsRunningAsMsix())
+        {
+            try
+            {
+                var activated = global::Windows.ApplicationModel.AppInstance.GetActivatedEventArgs();
+                if (activated?.Kind == global::Windows.ApplicationModel.Activation.ActivationKind.StartupTask)
+                {
+                    startMinimized = true;
+                }
+            }
+            catch { }
+        }
         if (!startMinimized)
         {
             ShowSettingsWindow();

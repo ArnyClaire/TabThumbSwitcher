@@ -8,6 +8,7 @@ public sealed class AppSettings
 {
     private const string RunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValueName = "TabThumbSwitcher";
+    public const string MsixStartupTaskId = "TabThumbSwitcherStartup";
 
     private static readonly string SettingsDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -56,6 +57,20 @@ public sealed class AppSettings
 
     public static bool IsAutoStartEnabled()
     {
+        if (Win32Interop.IsRunningAsMsix())
+        {
+            try
+            {
+                var task = Windows.ApplicationModel.StartupTask.GetAsync(MsixStartupTaskId).AsTask().GetAwaiter().GetResult();
+                return task.State is Windows.ApplicationModel.StartupTaskState.Enabled
+                    or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunRegistryPath, writable: false);
@@ -69,6 +84,32 @@ public sealed class AppSettings
 
     public static void SetAutoStart(bool enabled)
     {
+        if (Win32Interop.IsRunningAsMsix())
+        {
+            try
+            {
+                var task = Windows.ApplicationModel.StartupTask.GetAsync(MsixStartupTaskId).AsTask().GetAwaiter().GetResult();
+                if (enabled)
+                {
+                    if (task.State == Windows.ApplicationModel.StartupTaskState.DisabledByUser)
+                    {
+                        // User explicitly disabled it in Windows Task Manager / Startup Apps -> open Settings directly
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:startupapps") { UseShellExecute = true });
+                    }
+                    else
+                    {
+                        _ = task.RequestEnableAsync().AsTask().GetAwaiter().GetResult();
+                    }
+                }
+                else
+                {
+                    task.Disable();
+                }
+            }
+            catch { }
+            return;
+        }
+
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunRegistryPath, writable: true)
