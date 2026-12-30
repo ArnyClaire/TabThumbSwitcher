@@ -167,7 +167,7 @@ function updateBadge(connected) {
 }
 
 // ---------------------------------------------------------------------------
-// WebSocket Connection to Local Windows App
+// WebSocket Connection to Local Companion App (Windows / Linux)
 // ---------------------------------------------------------------------------
 
 function connectWebSocket() {
@@ -246,7 +246,7 @@ function sendJson(obj) {
 }
 
 // ---------------------------------------------------------------------------
-// Incoming Commands from Windows Native App
+// Incoming Commands from Local Companion App
 // ---------------------------------------------------------------------------
 
 async function handleNativeMessage(msg) {

@@ -6,16 +6,28 @@
     "message": "TabThumb"
   },
   "extDescription": {
-    "message": "Switch tabs in MRU order with Ctrl+Tab and Windows 11-style thumbnail previews (requires Windows companion)."
+    "message": "Switch tabs in MRU order with Ctrl+Tab and native thumbnail previews (requires Windows or Linux companion)."
   },
   "statusChecking": {
     "message": "Checking connection..."
   },
-  "statusConnected": {
+  "statusConnectedWin": {
     "message": "Connected to Windows App"
   },
-  "statusDisconnected": {
+  "statusDisconnectedWin": {
     "message": "Windows App not detected"
+  },
+  "statusConnectedLinux": {
+    "message": "Connected to Linux Companion"
+  },
+  "statusDisconnectedLinux": {
+    "message": "Linux Companion not detected"
+  },
+  "statusConnectedGeneric": {
+    "message": "Connected to Companion App"
+  },
+  "statusDisconnectedGeneric": {
+    "message": "Companion App not detected"
   },
   "labelBrowser": {
     "message": "Browser"
@@ -26,20 +38,50 @@
   "labelCachedThumbs": {
     "message": "Cached thumbnails"
   },
-  "setupTitle": {
+  "setupTitleWin": {
     "message": "Companion Windows app required"
   },
-  "setupDesc": {
+  "setupDescWin": {
     "message": "Browsers block extensions from overriding Ctrl+Tab directly. Install the lightweight offline Windows app to enable Ctrl+Tab and native thumbnail previews."
   },
-  "setupStep1": {
+  "setupStep1Win": {
     "message": "1. Download & run TabThumb Switcher for Windows."
   },
-  "setupStep2": {
+  "setupStep2Win": {
     "message": "2. It connects automatically in the background (100% offline)."
   },
-  "btnDownloadApp": {
+  "btnDownloadWin": {
     "message": "Download Windows App"
+  },
+  "setupTitleLinux": {
+    "message": "Linux Companion required (GNOME)"
+  },
+  "setupDescLinux": {
+    "message": "Browsers block extensions from overriding Ctrl+Tab directly. Install the lightweight offline Linux GNOME companion to enable Ctrl+Tab and native thumbnail previews."
+  },
+  "setupStep1Linux": {
+    "message": "1. Download & run the Linux (GNOME) Companion installer."
+  },
+  "setupStep2Linux": {
+    "message": "2. Log out & back in once on Wayland — it connects automatically."
+  },
+  "btnDownloadLinux": {
+    "message": "Download Linux Companion"
+  },
+  "setupTitleUnsupported": {
+    "message": "Companion app required"
+  },
+  "setupDescUnsupported": {
+    "message": "TabThumb Switcher requires a local companion app to intercept Ctrl+Tab. Currently supported platforms: Windows 10/11 and Linux (GNOME)."
+  },
+  "setupStep1Unsupported": {
+    "message": "Check GitHub Releases for supported companion builds and updates."
+  },
+  "setupStep2Unsupported": {
+    "message": ""
+  },
+  "btnViewReleases": {
+    "message": "View Releases on GitHub"
   },
   "smartCloseLabel": {
     "message": "Return to last active tab when closing a tab"

@@ -6,16 +6,28 @@
     "message": "TabThumb"
   },
   "extDescription": {
-    "message": "Chuyển tab gần nhất (MRU) bằng Ctrl+Tab kèm lưới thumbnail kiểu Windows 11 (cần cài kèm App Windows)."
+    "message": "Chuyển tab gần nhất (MRU) bằng Ctrl+Tab kèm lưới thumbnail native (cần cài kèm companion Windows hoặc Linux)."
   },
   "statusChecking": {
     "message": "Đang kiểm tra kết nối..."
   },
-  "statusConnected": {
+  "statusConnectedWin": {
     "message": "Đã kết nối App Windows"
   },
-  "statusDisconnected": {
+  "statusDisconnectedWin": {
     "message": "Chưa phát hiện App Windows"
+  },
+  "statusConnectedLinux": {
+    "message": "Đã kết nối Linux Companion"
+  },
+  "statusDisconnectedLinux": {
+    "message": "Chưa phát hiện Linux Companion"
+  },
+  "statusConnectedGeneric": {
+    "message": "Đã kết nối Companion App"
+  },
+  "statusDisconnectedGeneric": {
+    "message": "Chưa phát hiện Companion App"
   },
   "labelBrowser": {
     "message": "Trình duyệt"
@@ -26,26 +38,56 @@
   "labelCachedThumbs": {
     "message": "Ảnh thumbnail đã lưu"
   },
-  "setupTitle": {
+  "setupTitleWin": {
     "message": "Cần cài kèm App Windows"
   },
-  "setupDesc": {
+  "setupDescWin": {
     "message": "Trình duyệt không cho extension tự bắt phím Ctrl+Tab. Hãy cài App Windows gọn nhẹ (chạy 100% offline) để bật Ctrl+Tab và khung thumbnail native."
   },
-  "setupStep1": {
+  "setupStep1Win": {
     "message": "1. Tải và mở bộ cài TabThumb Switcher cho Windows."
   },
-  "setupStep2": {
+  "setupStep2Win": {
     "message": "2. Extension sẽ tự động kết nối ngay khi App chạy."
   },
-  "btnDownloadApp": {
+  "btnDownloadWin": {
     "message": "Tải App Windows"
+  },
+  "setupTitleLinux": {
+    "message": "Cần cài kèm Linux Companion (GNOME)"
+  },
+  "setupDescLinux": {
+    "message": "Trình duyệt không cho extension tự bắt phím Ctrl+Tab. Hãy cài Linux Companion cho GNOME (chạy 100% offline) để bật Ctrl+Tab và khung thumbnail native."
+  },
+  "setupStep1Linux": {
+    "message": "1. Tải và chạy bộ cài Linux Companion cho GNOME."
+  },
+  "setupStep2Linux": {
+    "message": "2. Đăng xuất rồi đăng nhập lại một lần trên Wayland là tự kết nối."
+  },
+  "btnDownloadLinux": {
+    "message": "Tải Linux Companion"
+  },
+  "setupTitleUnsupported": {
+    "message": "Cần cài kèm Companion App"
+  },
+  "setupDescUnsupported": {
+    "message": "TabThumb Switcher cần một ứng dụng companion cục bộ để bắt phím Ctrl+Tab. Hiện hỗ trợ Windows 10/11 và Linux (GNOME)."
+  },
+  "setupStep1Unsupported": {
+    "message": "Xem trang GitHub Releases để kiểm tra các nền tảng hỗ trợ."
+  },
+  "setupStep2Unsupported": {
+    "message": ""
+  },
+  "btnViewReleases": {
+    "message": "Xem bản phát hành trên GitHub"
   },
   "smartCloseLabel": {
     "message": "Khi đóng tab, tự quay về tab vừa xem gần nhất"
   },
   "btnSync": {
-    "message": "Đồng bộ lại với App Windows"
+    "message": "Đồng bộ lại danh sách tab"
   },
   "btnRetry": {
     "message": "Thử kết nối lại"
