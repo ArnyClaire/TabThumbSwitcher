@@ -2,7 +2,7 @@
 ; Installs per-user (no Admin/UAC required) and syncs with the app's AutoStart setting.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 
 #ifndef SourceDir

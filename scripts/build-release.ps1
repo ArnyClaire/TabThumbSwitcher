@@ -53,9 +53,12 @@ function New-CleanZip {
         $baseLen = $SourceFolder.TrimEnd('\').Length + 1
         Get-ChildItem -Path $SourceFolder -Recurse -File | ForEach-Object {
             $rel = $_.FullName.Substring($baseLen).Replace('\', '/')
-            [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $entry = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
                 $zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal
-            ) | Out-Null
+            )
+            if ($rel.EndsWith('.sh')) {
+                $entry.ExternalAttributes = [int]([uint32]0x81ED0000) # -rwxr-xr-x
+            }
         }
     } finally {
         $zip.Dispose()
@@ -66,6 +69,14 @@ function New-CleanZip {
 $ExtZip = Join-Path $ReleaseDir ("TabThumbSwitcher-extension-v" + $Version + ".zip")
 New-CleanZip -SourceFolder $ExtDir -DestZipPath $ExtZip
 Write-Host ("[OK] Extension Store ZIP: " + $ExtZip) -ForegroundColor Green
+
+# 2b. Package Linux (GNOME) Companion ZIP
+$LinuxDir = Join-Path $Root 'linux-gnome'
+if (Test-Path $LinuxDir) {
+    $LinuxZip = Join-Path $ReleaseDir ("TabThumbSwitcher-linux-gnome-v" + $Version + ".zip")
+    New-CleanZip -SourceFolder $LinuxDir -DestZipPath $LinuxZip
+    Write-Host ("[OK] Linux GNOME Companion ZIP: " + $LinuxZip) -ForegroundColor Green
+}
 
 # 3. Publish Windows App (Portable + Installer input)
 if (Test-Path $PortableDir) { Remove-Item $PortableDir -Recurse -Force }

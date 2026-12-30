@@ -9,7 +9,7 @@
   <Identity
     Name="ArnyClaire.TabThumbSwitcher"
     Publisher="CN=BA832D9C-8366-4D81-B4D1-FB1E4EFFBF6E"
-    Version="1.0.0.0"
+    Version="1.1.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
