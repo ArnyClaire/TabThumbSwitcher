@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TabThumb Switcher | Native Ctrl+Tab Previews for Edge &amp; Chrome</title>
-  <meta name="description" content="Switch browser tabs in most-recently-used order with Ctrl+Tab and native Windows 11 thumbnail previews for Microsoft Edge and Google Chrome." />
+  <meta name="description" content="Switch browser tabs in most-recently-used order with Ctrl+Tab and native thumbnail previews for Microsoft Edge and Google Chrome on Windows and Linux (GNOME)." />
   <link rel="icon" type="image/png" href="assets/logo-300x300.png" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
   <style>
@@ -146,7 +146,7 @@
       color: var(--text);
     }
 
-    /* Hero: Asymmetric split (5/7), crisp top spacing (max pt-20, no floating void) */
+    /* Hero: Asymmetric split (5/7) */
     .hero {
       padding: 64px 0 76px;
     }
@@ -181,6 +181,27 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
+    }
+
+    .hero-alt-os {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+
+    .hero-alt-os button {
+      background: none;
+      border: 0;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .hero-alt-os button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     .btn {
@@ -239,15 +260,23 @@
       height: auto;
     }
 
-    /* Section 2: Install & SmartScreen Guide (2-step strip + clear notice) */
+    /* Section 2: Install & Platform-specific Helper */
     .section {
       padding: 72px 0;
       border-top: 1px solid var(--border);
     }
 
+    .section-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+
     .section-head {
       max-width: 58ch;
-      margin-bottom: 36px;
     }
 
     .section-head h2 {
@@ -262,6 +291,43 @@
       margin-top: 10px;
       font-size: 15px;
       color: var(--text-muted);
+    }
+
+    /* OS switcher pills */
+    .os-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .os-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .os-btn[aria-pressed="true"] {
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+
+    .os-btn:hover:not([aria-pressed="true"]) {
+      color: var(--text);
     }
 
     .steps-grid {
@@ -341,8 +407,8 @@
       text-underline-offset: 3px;
     }
 
-    /* SmartScreen transparent helper block */
-    .smartscreen-box {
+    /* Platform helper box (SmartScreen on Windows / One-line install on Linux) */
+    .helper-box {
       margin-top: 20px;
       background: #17181c;
       border: 1px solid var(--border-strong);
@@ -350,24 +416,28 @@
       padding: 22px 24px;
     }
 
-    .smartscreen-head {
+    .helper-box.hidden {
+      display: none;
+    }
+
+    .helper-head {
       display: flex;
       align-items: center;
       gap: 10px;
       margin-bottom: 10px;
     }
 
-    .smartscreen-head i {
+    .helper-head i {
       font-size: 20px;
       color: var(--accent);
     }
 
-    .smartscreen-head h3 {
+    .helper-head h3 {
       font-size: 15px;
       font-weight: 600;
     }
 
-    .smartscreen-box > p {
+    .helper-box > p {
       font-size: 14px;
       color: var(--text-muted);
       max-width: 78ch;
@@ -398,6 +468,49 @@
     .click-arrow {
       color: var(--text-subtle);
       font-size: 14px;
+    }
+
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #111114;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      margin-bottom: 14px;
+    }
+
+    .cmd-bar code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #e4e4e7;
+      overflow-x: auto;
+      white-space: nowrap;
+      user-select: all;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: #2a2a30;
+      border-color: rgba(255, 255, 255, 0.28);
     }
 
     .verify-row {
@@ -484,7 +597,7 @@
       text-align: right;
     }
 
-    /* Section 4: Asymmetric 3-cell Bento (exact 3 items = 3 cells, varied surfaces) */
+    /* Section 4: Asymmetric 3-cell Bento */
     .bento-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -600,7 +713,6 @@
       .btn { transition: none; }
     }
 
-    /* Explicit mobile collapse (< 900px and < 640px) */
     @media (max-width: 900px) {
       .hero {
         min-height: auto;
@@ -635,6 +747,7 @@
       .btn { width: 100%; }
       .shortcut-item { flex-direction: column; align-items: flex-start; gap: 6px; }
       .shortcut-desc { text-align: left; }
+      .cmd-bar { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
@@ -663,13 +776,13 @@
         <div class="hero-copy">
           <h1 data-i18n="heroTitle">Ctrl+Tab for your recent tabs.</h1>
           <p data-i18n="heroSub">
-            A native Windows 11 thumbnail switcher for Microsoft Edge and Google Chrome. Instant two-tab flip, 100% offline.
+            A native thumbnail switcher for Microsoft Edge and Google Chrome on Windows 10/11 and Linux (GNOME). Instant two-tab flip, 100% offline.
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary"
-               href="https://github.com/ArnyClaire/TabThumbSwitcher/releases/download/v1.0.0/TabThumbSwitcher-Setup-v1.0.0.exe">
+            <a class="btn btn-primary" id="heroDownloadBtn"
+               href="https://github.com/ArnyClaire/TabThumbSwitcher/releases/latest">
               <i class="ph ph-download-simple" aria-hidden="true"></i>
-              <span data-i18n="ctaDownload">Download for Windows</span>
+              <span id="heroDownloadLabel">Download for Windows</span>
             </a>
             <a class="btn btn-secondary"
                href="https://microsoftedge.microsoft.com/addons/detail/tabthumb-switcher/plbfonlahdghgaihigkkecgafhggnech"
@@ -678,6 +791,10 @@
               <span data-i18n="ctaEdge">Get Edge Extension</span>
             </a>
           </div>
+          <p class="hero-alt-os">
+            <span id="heroAltPrompt">On Linux (GNOME)?</span>
+            <button type="button" id="heroSwitchOsBtn">Switch to Linux Companion →</button>
+          </p>
         </div>
 
         <div class="hero-visual">
@@ -687,14 +804,26 @@
       </div>
     </section>
 
-    <!-- Section 2: 2-Step Setup + Transparent SmartScreen Helper -->
+    <!-- Section 2: 2-Step Setup + Platform Switcher (Windows | Linux GNOME) -->
     <section class="section" id="install">
       <div class="container">
-        <div class="section-head reveal">
-          <h2 data-i18n="installHeading">Ready in two quick steps</h2>
-          <p data-i18n="installSub">
-            Browsers lock Ctrl+Tab from extensions, so TabThumb pairs a Manifest V3 extension with a tiny local Windows helper.
-          </p>
+        <div class="section-head-row reveal">
+          <div class="section-head">
+            <h2 data-i18n="installHeading">Ready in two quick steps</h2>
+            <p data-i18n="installSub">
+              Browsers lock Ctrl+Tab from extensions, so TabThumb pairs a Manifest V3 extension with a tiny local companion for Windows or Linux (GNOME).
+            </p>
+          </div>
+          <div class="os-switch" role="group" aria-label="Operating System">
+            <button type="button" class="os-btn" id="osWinBtn" aria-pressed="true">
+              <i class="ph ph-windows-logo" aria-hidden="true"></i>
+              <span>Windows 10/11</span>
+            </button>
+            <button type="button" class="os-btn" id="osLinuxBtn" aria-pressed="false">
+              <i class="ph ph-linux-logo" aria-hidden="true"></i>
+              <span>Linux (GNOME)</span>
+            </button>
+          </div>
         </div>
 
         <div class="steps-grid reveal">
@@ -723,25 +852,26 @@
             <div class="step-top">
               <span class="step-num">2</span>
               <div>
-                <h3 data-i18n="step2Title">Run the Windows installer</h3>
-                <p data-i18n="step2Desc">
-                  Open TabThumbSwitcher-Setup-v1.0.0.exe. It installs per-user with no Administrator prompt and requires no separate .NET download.
+                <h3 id="step2Title">Run the Windows installer</h3>
+                <p id="step2Desc">
+                  Open the setup installer. It installs per-user with no Administrator prompt and requires no separate .NET download.
                 </p>
               </div>
             </div>
             <div class="step-meta">
-              <span data-i18n="step2Note">Windows 10 / 11 (64-bit)</span>
-              <a class="text-link"
-                 href="https://github.com/ArnyClaire/TabThumbSwitcher/releases/download/v1.0.0/TabThumbSwitcher-Setup-v1.0.0.exe">
-                <span data-i18n="ctaDownload">Download for Windows</span>
+              <span id="step2Note">Windows 10 / 11 (64-bit)</span>
+              <a class="text-link" id="step2DownloadLink"
+                 href="https://github.com/ArnyClaire/TabThumbSwitcher/releases/latest">
+                <span id="step2DownloadLabel">Download for Windows</span>
                 <i class="ph ph-download-simple" aria-hidden="true"></i>
               </a>
             </div>
           </article>
         </div>
 
-        <div class="smartscreen-box reveal">
-          <div class="smartscreen-head">
+        <!-- Windows Helper: SmartScreen -->
+        <div class="helper-box reveal" id="winHelperBox">
+          <div class="helper-head">
             <i class="ph ph-shield-check" aria-hidden="true"></i>
             <h3 data-i18n="ssTitle">Seeing "isn't commonly downloaded" in Edge?</h3>
           </div>
@@ -767,6 +897,31 @@
             </a>
           </div>
         </div>
+
+        <!-- Linux Helper: One-line install command -->
+        <div class="helper-box reveal hidden" id="linuxHelperBox">
+          <div class="helper-head">
+            <i class="ph ph-terminal-window" aria-hidden="true"></i>
+            <h3 data-i18n="linuxBoxTitle">Quick install for Linux (GNOME Shell 46–51)</h3>
+          </div>
+          <p data-i18n="linuxBoxDesc">
+            Runs natively as a GNOME Shell extension on Wayland and X11 with zero root privileges and no keyd required. Run this command or extract the ZIP and run ./install.sh:
+          </p>
+          <div class="cmd-bar">
+            <code id="linuxInstallCmd">curl -fsSL https://raw.githubusercontent.com/ArnyClaire/TabThumbSwitcher/main/linux-gnome/install.sh | bash</code>
+            <button type="button" class="copy-btn" id="copyLinuxCmdBtn">
+              <i class="ph ph-copy" aria-hidden="true"></i>
+              <span id="copyLinuxCmdLabel" data-i18n="btnCopy">Copy</span>
+            </button>
+          </div>
+          <div class="verify-row">
+            <span data-i18n="linuxBoxNote">On GNOME Wayland, log out and log back in once after installing so GNOME Shell activates the companion.</span>
+            <a class="text-link" href="https://github.com/ArnyClaire/TabThumbSwitcher/tree/main/linux-gnome" target="_blank" rel="noopener">
+              <span data-i18n="ssSource">Inspect source on GitHub</span>
+              <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -775,13 +930,13 @@
       <div class="container showcase-grid reveal">
         <div class="showcase-media">
           <img src="assets/settings-window.png"
-               alt="TabThumb Switcher Windows 11 Settings window showing popup delay slider, column selector, and card size controls" />
+               alt="TabThumb Switcher Settings window showing popup delay slider, column selector, and card size controls" />
         </div>
 
         <div class="showcase-copy">
           <h2 data-i18n="settingsHeading">Tuned to how fast you switch.</h2>
           <p data-i18n="settingsSub">
-            Adjust quick-tap delay from 0 to 400 ms, grid density, card size, and language from a native Windows 11 Mica settings window.
+            Adjust quick-tap delay from 0 to 400 ms, grid density, card size, and language from a native settings window (Windows 11 Mica or Linux GTK4/Adwaita).
           </p>
 
           <div class="shortcut-list">
@@ -818,7 +973,7 @@
             <div class="bento-icon"><i class="ph ph-browsers" aria-hidden="true"></i></div>
             <h3 data-i18n="bento2Title">Works on every page</h3>
             <p data-i18n="bento2Desc">
-              Rendered natively by Windows, so New Tab, PDFs, Settings, and internal browser tabs never block the switcher.
+              Rendered natively by your desktop compositor (Windows &amp; GNOME), so New Tab, PDFs, Settings, and internal browser tabs never block the switcher.
             </p>
           </article>
 
@@ -854,21 +1009,35 @@
 
   <script>
     (function () {
+      const RELEASES_LATEST_URL = "https://github.com/ArnyClaire/TabThumbSwitcher/releases/latest";
+      const downloadUrls = {
+        windows: RELEASES_LATEST_URL,
+        linux: RELEASES_LATEST_URL
+      };
+
       const COPY = {
         en: {
           navInstall: "Setup Guide",
           heroTitle: "Ctrl+Tab for your recent tabs.",
-          heroSub: "A native Windows 11 thumbnail switcher for Microsoft Edge and Google Chrome. Instant two-tab flip, 100% offline.",
-          ctaDownload: "Download for Windows",
+          heroSub: "A native thumbnail switcher for Microsoft Edge and Google Chrome on Windows 10/11 and Linux (GNOME). Instant two-tab flip, 100% offline.",
           ctaEdge: "Get Edge Extension",
+          ctaDownloadWin: "Download for Windows",
+          ctaDownloadLinux: "Download for Linux (GNOME)",
+          altPromptForLinux: "On Linux (GNOME)?",
+          altBtnForLinux: "Switch to Linux Companion →",
+          altPromptForWin: "On Windows 10/11?",
+          altBtnForWin: "Switch to Windows App →",
           installHeading: "Ready in two quick steps",
-          installSub: "Browsers lock Ctrl+Tab from extensions, so TabThumb pairs a Manifest V3 extension with a tiny local Windows helper.",
+          installSub: "Browsers lock Ctrl+Tab from extensions, so TabThumb pairs a Manifest V3 extension with a tiny local companion for Windows or Linux (GNOME).",
           step1Title: "Install the browser extension",
           step1Desc: "Add TabThumb Switcher directly from Microsoft Edge Add-ons. For Google Chrome, load the unpacked extension folder from GitHub.",
           step1Note: "Manifest V3, zero tracking",
-          step2Title: "Run the Windows installer",
-          step2Desc: "Open TabThumbSwitcher-Setup-v1.0.0.exe. It installs per-user with no Administrator prompt and requires no separate .NET download.",
-          step2Note: "Windows 10 / 11 (64-bit)",
+          step2TitleWin: "Run the Windows installer",
+          step2DescWin: "Open the TabThumb Switcher setup installer. It installs per-user with no Administrator prompt and requires no separate .NET download.",
+          step2NoteWin: "Windows 10 / 11 (64-bit)",
+          step2TitleLinux: "Install the Linux (GNOME) companion",
+          step2DescLinux: "Download the Linux Companion ZIP and run ./install.sh (or use the one-line command below). No root privileges or keyd needed.",
+          step2NoteLinux: "GNOME Shell 46–51 (Wayland & X11)",
           ssTitle: "Seeing \"isn't commonly downloaded\" in Edge?",
           ssDesc: "Because this open-source installer is newly published and not yet distributed via Microsoft Store signing, Edge displays a standard reputation check on first download. Follow these clicks to keep the file:",
           ssStep1: "Downloads menu",
@@ -878,15 +1047,20 @@
           ssStep5: "Keep anyway",
           ssNote: "Want to verify the code yourself? Every line is public under the MIT license.",
           ssSource: "Inspect source on GitHub",
+          linuxBoxTitle: "Quick install for Linux (GNOME Shell 46–51)",
+          linuxBoxDesc: "Runs natively as a GNOME Shell extension on Wayland and X11 with zero root privileges and no keyd required. Run this command or extract the ZIP and run ./install.sh:",
+          linuxBoxNote: "On GNOME Wayland, log out and log back in once after installing so GNOME Shell activates the companion.",
+          btnCopy: "Copy",
+          btnCopied: "Copied",
           settingsHeading: "Tuned to how fast you switch.",
-          settingsSub: "Adjust quick-tap delay from 0 to 400 ms, grid density, card size, and language from a native Windows 11 Mica settings window.",
+          settingsSub: "Adjust quick-tap delay from 0 to 400 ms, grid density, card size, and language from a native settings window (Windows 11 Mica or Linux GTK4/Adwaita).",
           keyQuick: "Quick tap swaps 2 tabs, hold opens grid",
           keyClose: "Close the highlighted tab live",
           keyCancel: "Or click outside the grid to cancel",
           bento1Title: "Zero-flicker two-tab flip",
           bento1Desc: "Release Ctrl faster than your configured delay (120 ms by default) to bounce directly between your two most recent tabs without flashing the grid overlay.",
           bento2Title: "Works on every page",
-          bento2Desc: "Rendered natively by Windows, so New Tab, PDFs, Settings, and internal browser tabs never block the switcher.",
+          bento2Desc: "Rendered natively by your desktop compositor (Windows & GNOME), so New Tab, PDFs, Settings, and internal browser tabs never block the switcher.",
           bento3Title: "Private by architecture",
           bento3Desc: "Tab titles and preview thumbnails travel strictly over your local loopback address and stay in memory. Nothing ever leaves your computer.",
           footPrivacy: "Privacy Policy",
@@ -896,17 +1070,25 @@
         vi: {
           navInstall: "Hướng dẫn cài",
           heroTitle: "Ctrl+Tab cho tab vừa xem.",
-          heroSub: "Khung chuyển tab thumbnail chuẩn Windows 11 cho Edge và Chrome. Đảo nhanh 2 tab gần nhất, chạy 100% offline.",
-          ctaDownload: "Tải App Windows",
+          heroSub: "Khung chuyển tab thumbnail native cho Edge và Chrome trên Windows 10/11 và Linux (GNOME). Đảo nhanh 2 tab gần nhất, chạy 100% offline.",
           ctaEdge: "Cài trên Edge Store",
+          ctaDownloadWin: "Tải App Windows",
+          ctaDownloadLinux: "Tải Linux Companion (GNOME)",
+          altPromptForLinux: "Đang dùng Linux (GNOME)?",
+          altBtnForLinux: "Chuyển sang bản Linux →",
+          altPromptForWin: "Đang dùng Windows 10/11?",
+          altBtnForWin: "Chuyển sang bản Windows →",
           installHeading: "Cài đặt gọn trong 2 bước",
-          installSub: "Trình duyệt khóa phím Ctrl+Tab với extension, nên TabThumb kết hợp tiện ích Manifest V3 cùng một app Windows gọn nhẹ.",
+          installSub: "Trình duyệt khóa phím Ctrl+Tab với extension, nên TabThumb kết hợp tiện ích Manifest V3 cùng một companion gọn nhẹ cho Windows hoặc Linux (GNOME).",
           step1Title: "Cài tiện ích cho trình duyệt",
           step1Desc: "Cài trực tiếp TabThumb Switcher từ Microsoft Edge Add-ons. Với Google Chrome, tải gói extension trên GitHub để nạp thủ công.",
           step1Note: "Chuẩn Manifest V3, không theo dõi",
-          step2Title: "Chạy bộ cài trên Windows",
-          step2Desc: "Mở file TabThumbSwitcher-Setup-v1.0.0.exe. Cài theo user không đòi quyền Admin và không cần tải thêm .NET.",
-          step2Note: "Windows 10 / 11 (64-bit)",
+          step2TitleWin: "Chạy bộ cài trên Windows",
+          step2DescWin: "Mở bộ cài TabThumb Switcher cho Windows. Cài theo user không đòi quyền Admin và không cần tải thêm .NET.",
+          step2NoteWin: "Windows 10 / 11 (64-bit)",
+          step2TitleLinux: "Cài Linux Companion cho GNOME",
+          step2DescLinux: "Tải gói ZIP Linux Companion rồi chạy ./install.sh (hoặc dùng lệnh 1 dòng bên dưới). Không cần quyền root hay cài keyd.",
+          step2NoteLinux: "GNOME Shell 46–51 (Wayland & X11)",
           ssTitle: "Nếu Edge báo \"isn't commonly downloaded\"?",
           ssDesc: "Vì bộ cài mã nguồn mở mới phát hành và đang chờ phân phối ký số trên Microsoft Store, Edge sẽ hiện cảnh báo kiểm tra uy tín quen thuộc ở lần tải đầu. Bạn chỉ cần bấm theo thứ tự sau để giữ file:",
           ssStep1: "Mục Tải xuống",
@@ -916,15 +1098,20 @@
           ssStep5: "Vẫn giữ (Keep anyway)",
           ssNote: "Muốn tự kiểm tra mã nguồn? Toàn bộ code công khai theo giấy phép MIT.",
           ssSource: "Xem mã nguồn trên GitHub",
+          linuxBoxTitle: "Cài nhanh trên Linux (GNOME Shell 46–51)",
+          linuxBoxDesc: "Chạy native dạng GNOME Shell extension trên cả Wayland và X11, không cần quyền root hay keyd. Chạy lệnh sau hoặc giải nén gói ZIP rồi chạy ./install.sh:",
+          linuxBoxNote: "Trên GNOME Wayland, hãy đăng xuất rồi đăng nhập lại một lần sau khi cài để GNOME Shell kích hoạt companion.",
+          btnCopy: "Sao chép",
+          btnCopied: "Đã chép",
           settingsHeading: "Tinh chỉnh đúng nhịp tay của bạn.",
-          settingsSub: "Chỉnh độ trễ 0 tới 400 ms, số cột, kích thước thẻ và ngôn ngữ trực tiếp trong cửa sổ cài đặt chuẩn Windows 11 Mica.",
+          settingsSub: "Chỉnh độ trễ 0 tới 400 ms, số cột, kích thước thẻ và ngôn ngữ trực tiếp trong cửa sổ cài đặt native (Windows 11 Mica hoặc Linux GTK4/Adwaita).",
           keyQuick: "Bấm nhanh đảo 2 tab, giữ mở lưới",
           keyClose: "Đóng ngay tab đang chọn",
           keyCancel: "Hoặc click ra ngoài lưới để hủy",
           bento1Title: "Đảo nhanh 2 tab không nháy khung",
           bento1Desc: "Thả phím Ctrl nhanh hơn mốc trễ đã chọn (mặc định 120 ms) để chuyển tức thì qua lại giữa 2 tab vừa xem mà không làm nháy lưới thumbnail.",
           bento2Title: "Hoạt động trên mọi trang",
-          bento2Desc: "Khung chọn được vẽ trực tiếp bởi Windows nên chạy mượt ngay cả ở New Tab, file PDF, Cài đặt hay các trang nội bộ.",
+          bento2Desc: "Khung chọn được vẽ trực tiếp bởi hệ thống (Windows & GNOME) nên chạy mượt ngay cả ở New Tab, file PDF, Cài đặt hay các trang nội bộ.",
           bento3Title: "Riêng tư từ kiến trúc gốc",
           bento3Desc: "Tiêu đề và ảnh chụp tab chỉ đi qua kết nối nội bộ 127.0.0.1 ngay trên máy và xóa khi đóng tab. Không có máy chủ ngoài.",
           footPrivacy: "Chính sách riêng tư",
@@ -935,34 +1122,127 @@
 
       const btnEn = document.getElementById("btnEn");
       const btnVi = document.getElementById("btnVi");
+      const osWinBtn = document.getElementById("osWinBtn");
+      const osLinuxBtn = document.getElementById("osLinuxBtn");
+      const heroDownloadBtn = document.getElementById("heroDownloadBtn");
+      const heroDownloadLabel = document.getElementById("heroDownloadLabel");
+      const heroAltPrompt = document.getElementById("heroAltPrompt");
+      const heroSwitchOsBtn = document.getElementById("heroSwitchOsBtn");
+      const step2Title = document.getElementById("step2Title");
+      const step2Desc = document.getElementById("step2Desc");
+      const step2Note = document.getElementById("step2Note");
+      const step2DownloadLink = document.getElementById("step2DownloadLink");
+      const step2DownloadLabel = document.getElementById("step2DownloadLabel");
+      const winHelperBox = document.getElementById("winHelperBox");
+      const linuxHelperBox = document.getElementById("linuxHelperBox");
+      const copyLinuxCmdBtn = document.getElementById("copyLinuxCmdBtn");
+      const copyLinuxCmdLabel = document.getElementById("copyLinuxCmdLabel");
+      const linuxInstallCmd = document.getElementById("linuxInstallCmd");
+
+      let currentLang = "en";
+      let currentOs = "windows";
+
+      function renderPlatform() {
+        const dict = COPY[currentLang] || COPY.en;
+        const isLinux = currentOs === "linux";
+
+        osWinBtn.setAttribute("aria-pressed", String(!isLinux));
+        osLinuxBtn.setAttribute("aria-pressed", String(isLinux));
+
+        heroDownloadBtn.href = isLinux ? downloadUrls.linux : downloadUrls.windows;
+        heroDownloadLabel.textContent = isLinux ? dict.ctaDownloadLinux : dict.ctaDownloadWin;
+        heroAltPrompt.textContent = isLinux ? dict.altPromptForWin : dict.altPromptForLinux;
+        heroSwitchOsBtn.textContent = isLinux ? dict.altBtnForWin : dict.altBtnForLinux;
+
+        step2Title.textContent = isLinux ? dict.step2TitleLinux : dict.step2TitleWin;
+        step2Desc.textContent = isLinux ? dict.step2DescLinux : dict.step2DescWin;
+        step2Note.textContent = isLinux ? dict.step2NoteLinux : dict.step2NoteWin;
+        step2DownloadLink.href = isLinux ? downloadUrls.linux : downloadUrls.windows;
+        step2DownloadLabel.textContent = isLinux ? dict.ctaDownloadLinux : dict.ctaDownloadWin;
+
+        winHelperBox.classList.toggle("hidden", isLinux);
+        linuxHelperBox.classList.toggle("hidden", !isLinux);
+      }
 
       function setLang(lang) {
-        const dict = COPY[lang] || COPY.en;
-        document.documentElement.lang = lang;
+        currentLang = lang === "vi" ? "vi" : "en";
+        const dict = COPY[currentLang];
+        document.documentElement.lang = currentLang;
         document.querySelectorAll("[data-i18n]").forEach((el) => {
           const key = el.getAttribute("data-i18n");
           if (dict[key]) el.textContent = dict[key];
         });
-        btnEn.setAttribute("aria-pressed", String(lang === "en"));
-        btnVi.setAttribute("aria-pressed", String(lang === "vi"));
-        try { localStorage.setItem("tabthumb-lang", lang); } catch (_) {}
+        btnEn.setAttribute("aria-pressed", String(currentLang === "en"));
+        btnVi.setAttribute("aria-pressed", String(currentLang === "vi"));
+        renderPlatform();
+        try { localStorage.setItem("tabthumb-lang", currentLang); } catch (_) {}
+      }
+
+      function setOs(os) {
+        currentOs = os === "linux" ? "linux" : "windows";
+        renderPlatform();
       }
 
       btnEn.addEventListener("click", () => setLang("en"));
       btnVi.addEventListener("click", () => setLang("vi"));
+      osWinBtn.addEventListener("click", () => setOs("windows"));
+      osLinuxBtn.addEventListener("click", () => setOs("linux"));
+      heroSwitchOsBtn.addEventListener("click", () => {
+        setOs(currentOs === "linux" ? "windows" : "linux");
+        document.getElementById("install")?.scrollIntoView({ behavior: "smooth" });
+      });
 
-      let initial = "en";
+      copyLinuxCmdBtn.addEventListener("click", () => {
+        const dict = COPY[currentLang] || COPY.en;
+        const text = linuxInstallCmd.textContent.trim();
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            copyLinuxCmdLabel.textContent = dict.btnCopied;
+            setTimeout(() => { copyLinuxCmdLabel.textContent = (COPY[currentLang] || COPY.en).btnCopy; }, 1800);
+          }).catch(() => {});
+        }
+      });
+
+      // Detect initial OS (?os=linux|windows query param first, then browser platform)
+      const params = new URLSearchParams(window.location.search);
+      const osParam = (params.get("os") || "").toLowerCase();
+      if (osParam === "linux") {
+        currentOs = "linux";
+      } else if (osParam === "win" || osParam === "windows") {
+        currentOs = "windows";
+      } else {
+        const ua = (navigator.userAgent || "").toLowerCase();
+        if (ua.includes("linux") && !ua.includes("android")) {
+          currentOs = "linux";
+        }
+      }
+
+      // Detect initial language
+      let initialLang = "en";
       try {
         const saved = localStorage.getItem("tabthumb-lang");
         if (saved === "en" || saved === "vi") {
-          initial = saved;
+          initialLang = saved;
         } else if ((navigator.language || "").toLowerCase().startsWith("vi")) {
-          initial = "vi";
+          initialLang = "vi";
         }
       } catch (_) {}
-      setLang(initial);
+      setLang(initialLang);
 
-      // Clean IntersectionObserver reveal (zero window scroll listeners)
+      // Resolve latest release direct download URLs dynamically (gracefully falls back to /releases/latest)
+      fetch("https://api.github.com/repos/ArnyClaire/TabThumbSwitcher/releases/latest")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((rel) => {
+          if (!rel || !Array.isArray(rel.assets)) return;
+          const winAsset = rel.assets.find((a) => /Setup-v.*\.exe$/i.test(a.name));
+          const linuxAsset = rel.assets.find((a) => /linux-gnome-v.*\.zip$/i.test(a.name));
+          if (winAsset?.browser_download_url) downloadUrls.windows = winAsset.browser_download_url;
+          if (linuxAsset?.browser_download_url) downloadUrls.linux = linuxAsset.browser_download_url;
+          renderPlatform();
+        })
+        .catch(() => {});
+
+      // Clean IntersectionObserver reveal
       const reveals = document.querySelectorAll(".reveal");
       if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const io = new IntersectionObserver((entries) => {

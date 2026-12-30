@@ -1,37 +1,39 @@
 # Store Submission Guide (Microsoft Edge Add-ons & Chrome Web Store)
 
 > **Repository chính thức:** `https://github.com/ArnyClaire/TabThumbSwitcher`
+> **Homepage / Setup Guide:** `https://arnyclaire.github.io/TabThumbSwitcher/`
 > **Privacy Policy URL:** `https://github.com/ArnyClaire/TabThumbSwitcher/blob/main/PRIVACY_POLICY.md`
-> **Releases (Download Windows App):** `https://github.com/ArnyClaire/TabThumbSwitcher/releases/latest`
+> **Releases (Windows & Linux Companions):** `https://github.com/ArnyClaire/TabThumbSwitcher/releases/latest`
 
 ---
 
 ## 1. Single Purpose Description (Mục đích duy nhất)
-> Switch browser tabs in Most-Recently-Used (MRU) order using `Ctrl+Tab` with a native Windows 11-style thumbnail grid overlay, paired with a lightweight local Windows companion app.
+> Switch browser tabs in Most-Recently-Used (MRU) order using `Ctrl+Tab` with a native Windows 11-style thumbnail grid overlay, paired with a lightweight local companion for Windows or Linux (GNOME).
 
 ---
 
 ## 2. Store Listing Copy
 
 ### Short Summary (<= 132 characters)
-- **EN:** Switch tabs in MRU order with Ctrl+Tab and Windows 11-style thumbnail previews (requires companion Windows app).
-- **VI:** Chuyển tab theo thứ tự dùng gần nhất (MRU) bằng Ctrl+Tab kèm lưới thumbnail kiểu Windows 11 (cần cài kèm App Windows).
+- **EN:** Switch tabs in MRU order with Ctrl+Tab and native thumbnail previews (requires Windows or Linux companion).
+- **VI:** Chuyển tab gần nhất (MRU) bằng Ctrl+Tab kèm lưới thumbnail native (cần cài kèm companion Windows hoặc Linux).
 
 ### Detailed Description (EN)
 ```text
-TabThumb Switcher brings true Alt+Tab style Most-Recently-Used (MRU) tab switching with live visual thumbnail previews to Microsoft Edge and Google Chrome — built 100% on Manifest V3.
+TabThumb Switcher brings true Alt+Tab style Most-Recently-Used (MRU) tab switching with live visual thumbnail previews to Microsoft Edge and Google Chrome on Windows 10/11 and Linux (GNOME) — built 100% on Manifest V3.
 
 KEY FEATURES
 • True Ctrl+Tab MRU order: Quickly tap Ctrl+Tab to toggle between your 2 most recent tabs with zero popup flicker, or hold Ctrl to open the visual thumbnail grid.
-• Windows 11 native look & feel: Hardware-accelerated Acrylic backdrop, centered partial rows, crisp favicon & pin indicators, and full-height close buttons.
-• Works everywhere: Because the overlay is rendered natively by the companion Windows app, it works seamlessly even on New Tab, PDFs, Settings, and internal browser pages.
-• Multi-profile & multi-browser: One lightweight Windows tray app serves all Microsoft Edge and Google Chrome profiles simultaneously.
+• Native desktop look & feel: Hardware-accelerated Acrylic backdrop on Windows 11 and native GNOME Shell overlay on Linux, with centered partial rows, crisp favicon & pin indicators, and full-height close buttons.
+• Works everywhere: Because the overlay is rendered natively by the local companion, it works seamlessly even on New Tab, PDFs, Settings, and internal browser pages.
+• OS-aware setup: Automatically detects Windows or Linux in the extension popup and links directly to the matching companion installer.
+• Multi-profile & multi-browser: One lightweight local companion serves all Microsoft Edge and Google Chrome profiles simultaneously.
 • Customizable: Adjust popup delay (0–400 ms), grid columns (3–6), card size, click-outside-to-cancel, and optional Smart Close (return to previous MRU tab when closing a tab).
 • 100% Offline & Private: All thumbnails and tab lists stay strictly on your machine over localhost (127.0.0.1). Zero telemetry, zero external servers.
 
-IMPORTANT — COMPANION WINDOWS APP REQUIRED
-Because Chromium browsers prevent extensions from natively overriding the built-in Ctrl+Tab shortcut, TabThumb Switcher requires its lightweight, open-source companion Windows desktop app (Windows 10/11).
-Download the companion app from our GitHub Releases page (link available right inside the extension popup).
+IMPORTANT — COMPANION APP REQUIRED
+Because Chromium browsers prevent extensions from natively overriding the built-in Ctrl+Tab shortcut, TabThumb Switcher requires its lightweight, open-source local companion for Windows 10/11 or Linux (GNOME Shell 46–51).
+Download links for your OS are shown directly inside the extension popup.
 ```
 
 ---
@@ -43,7 +45,7 @@ Download the companion app from our GitHub Releases page (link available right i
 | **`tabs`** | Required to track tab activation order (MRU), read tab titles/URLs/pinned/audible states, activate the user-selected tab, close tabs on user action, and capture visible tab previews. |
 | **`<all_urls>` (host permission)** | Required exclusively by `chrome.tabs.captureVisibleTab()` to capture local thumbnail previews of the active tab across websites visited by the user. No content scripts are injected into any webpage, and no page DOM or user input is read. |
 | **`storage`** | Used to persist the local MRU order and temporary thumbnail cache in `chrome.storage.session` across Service Worker restarts, and to save user settings (Smart Close preference, random local client ID) in `chrome.storage.local`. |
-| **`alarms`** | Used as a lightweight periodic keep-alive to automatically reconnect the extension to the local Windows companion app if the companion app is started or restarted after the browser. |
+| **`alarms`** | Used as a lightweight periodic keep-alive to automatically reconnect the extension to the local companion app if the companion is started or restarted after the browser. |
 | **`favicon`** | Used to fetch crisp local site icons via `/_favicon/` for display in the thumbnail cards without making external network requests. |
 
 ---
@@ -57,14 +59,14 @@ Download the companion app from our GitHub Releases page (link available right i
 
 ## 5. Notes for Store Reviewer (Mục "Notes for certification / reviewer")
 ```text
-This Manifest V3 extension pairs with a lightweight, open-source Windows desktop companion app (source code and installer available at the Homepage / GitHub Releases URL).
+This Manifest V3 extension pairs with a lightweight, open-source local companion for Windows 10/11 or Linux (GNOME) (source code and installers available at the Homepage / GitHub Releases URL).
 
-Why a companion app is used:
-Chromium restricts extensions from directly intercepting the Ctrl+Tab shortcut. The local Windows app intercepts Ctrl+Tab strictly when Edge/Chrome is focused and renders a native thumbnail switcher overlay using tab metadata and downscaled thumbnails synced strictly over localhost (ws://127.0.0.1:47891).
+Why a companion is used:
+Chromium restricts extensions from directly intercepting the Ctrl+Tab shortcut. The local companion intercepts Ctrl+Tab strictly when Edge/Chrome is focused and renders a native thumbnail switcher overlay using tab metadata and downscaled thumbnails synced strictly over localhost (ws://127.0.0.1:47891).
 
 How to test:
-1. Install the extension. Click its toolbar icon to verify it displays a friendly setup guide and download button when the Windows app is not running.
-2. Install and run the Windows companion app from the GitHub Releases page.
+1. Install the extension. Click its toolbar icon to verify it detects your operating system (Windows or Linux) and displays a friendly setup guide and download button when the companion is not running.
+2. Install and run the Windows or Linux (GNOME) companion from the Homepage / GitHub Releases page.
 3. Open 3+ tabs, visit them briefly so thumbnails are captured, then hold Ctrl+Tab to view the thumbnail grid and release Ctrl to switch tabs.
 ```
 
