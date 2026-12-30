@@ -57,7 +57,7 @@ function New-CleanZip {
                 $zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal
             )
             if ($rel.EndsWith('.sh')) {
-                $entry.ExternalAttributes = [int]([uint32]0x81ED0000) # -rwxr-xr-x
+                $entry.ExternalAttributes = [System.BitConverter]::ToInt32([byte[]](0x00, 0x00, 0xED, 0x81), 0) # -rwxr-xr-x
             }
         }
     } finally {
