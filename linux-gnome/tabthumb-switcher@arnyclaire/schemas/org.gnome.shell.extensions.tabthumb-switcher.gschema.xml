@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.tabthumb-switcher" path="/org/gnome/shell/extensions/tabthumb-switcher/">
+    <key name="enabled" type="b">
+      <default>true</default>
+      <summary>Enable Ctrl+Tab MRU switcher</summary>
+      <description>Intercept Ctrl+Tab and Ctrl+Shift+Tab in Microsoft Edge and Google Chrome when the TabThumb Switcher extension is connected.</description>
+    </key>
+    <key name="quick-tap-delay-ms" type="i">
+      <range min="0" max="400"/>
+      <default>120</default>
+      <summary>Popup delay before showing thumbnail grid (ms)</summary>
+      <description>Quick taps shorter than this swap your 2 latest tabs with zero popup flicker (0 ms = show immediately).</description>
+    </key>
+    <key name="max-columns" type="i">
+      <range min="3" max="6"/>
+      <default>5</default>
+      <summary>Maximum columns per row</summary>
+      <description>Maximum number of tab thumbnail cards per row before wrapping to a new centered row.</description>
+    </key>
+    <key name="card-size" type="s">
+      <default>'medium'</default>
+      <summary>Thumbnail card size</summary>
+      <description>Card dimensions preset: small (196x140), medium (228x162), or large (264x186).</description>
+    </key>
+    <key name="click-outside-to-cancel" type="b">
+      <default>true</default>
+      <summary>Click outside to cancel</summary>
+      <description>Clicking outside the thumbnail grid closes it without switching tabs.</description>
+    </key>
+    <key name="language" type="s">
+      <default>'auto'</default>
+      <summary>UI language</summary>
+      <description>Display language preference: auto, en, or vi.</description>
+    </key>
+    <key name="show-indicator" type="b">
+      <default>true</default>
+      <summary>Show panel indicator</summary>
+      <description>Show a compact TabThumb Switcher status and quick-menu icon in the top bar / taskbar tray.</description>
+    </key>
+  </schema>
+</schemalist>

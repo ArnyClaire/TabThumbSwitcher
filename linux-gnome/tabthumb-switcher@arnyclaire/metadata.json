@@ -1,0 +1,17 @@
+{
+  "uuid": "tabthumb-switcher@arnyclaire",
+  "name": "TabThumb Switcher",
+  "description": "True Ctrl+Tab MRU switching with Windows 11 Alt+Tab-style thumbnail previews for Microsoft Edge and Google Chrome (Linux companion for the TabThumb Switcher browser extension).",
+  "settings-schema": "org.gnome.shell.extensions.tabthumb-switcher",
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "url": "https://github.com/ArnyClaire/TabThumbSwitcher",
+  "version": 1,
+  "version-name": "1.1.0"
+}
